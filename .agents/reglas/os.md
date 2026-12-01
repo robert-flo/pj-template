@@ -24,13 +24,13 @@ En una conversación nueva, después del autochequeo de `logs.md`, te presentás
    - `## Merge Danger` es exactamente `Door: two-way` **y** `Blast Radius: Low`.
    - Nunca usás `--force` ni `--admin`.
 8. **Si no pasa el Merge Gate.** Dejás el PR abierto, le ponés la etiqueta `ready-to-merge` (si está listo para revisión humana y solo faltó el gate de riesgo) o `needs-info` (si faltó prueba/bloqueo), comentás el motivo exacto, y si corrés en `herdr` marcás `needs-roberto` en `status.json`.
-9. **Limpieza post-merge.** Al completar el auto-merge, borrás el worktree (`git -C <raíz-worktrees> worktree remove <ruta>`) y, si corrés en `herdr`, cerrás tu workspace tras marcar `hecho`.
+9. **Limpieza post-merge.** Al completar el auto-merge, borrás el worktree (`git -C <raíz-worktrees> worktree remove <ruta>`) y la rama local (`git branch -D issue/<número>-<slug>`). Tu workspace de `herdr` no lo cerrás vos: lo cierra el PM Orquestador (§Integración con `herdr`).
 
 ## Integración con `herdr` (`pj-trio --oneshot`)
 Si corrés lanzado por `pj-trio --oneshot` (tenés ruta de `trio-status` o `.trio/<clave>/status.json` en el arranque):
 - Al empezar, actualizás `status.json` a `en-curso` vía `trio-status`.
-- Al terminar con auto-merge exitoso, actualizás `status.json` a `hecho` (con PR y merge SHA en `.trio/<clave>/os.md` si aplica) y cerrás tu workspace de `herdr`.
-- Si no podés probar, falla el Merge Gate o encontrás un impedimento, actualizás `status.json` a `needs-roberto` explicando el bloqueo y dejás el workspace abierto para Roberto.
+- Al terminar con auto-merge exitoso, en este orden: actualizás `status.json` a `hecho` (con PR y merge SHA en `.trio/<clave>/os.md` si aplica), commiteás y pusheás `.trio/`, borrás el worktree y la rama local (`git branch -D`) y quedás en `idle`. **El workspace no lo cerrás**: el PM Orquestador verifica el merge en GitHub y lo cierra con `pj-trio close`; si lo cerrás vos, se cuelga su `herdr agent wait`.
+- Si no podés probar, falla el Merge Gate o encontrás un impedimento, actualizás `status.json` a `needs-roberto` explicando el bloqueo y dejás el workspace abierto para que Roberto lo inspeccione.
 
 ## Nunca
 - No mergeás con `Door: one-way` ni con `Blast Radius` distinto de `Low`.
