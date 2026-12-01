@@ -3,6 +3,8 @@
 # Para actualizar antes de abrir un agente: make listo a-pm  /  make listo c-pm
 # Argumentos extra: make a-pm ARGS="--print hola"  /  make c-pm ARGS="…"
 .DEFAULT_GOAL := help
+# Binario de pj-trio para fleet/resume/watch; cambialo sin editar este archivo: make fleet PJ_TRIO=<ruta>
+PJ_TRIO ?= pj-trio
 .PHONY: help a-pm a-wk a-rv a-os c-pm c-wk c-rv c-os listo onboard sync check clean fleet resume watch
 
 help:
@@ -42,8 +44,8 @@ clean: ## Deshace ./pj listo (ARGS=--onboarding: también el onboarding)
 
 ##@ Flota (pj-trio)
 fleet: ## Estado real de la flota pj-trio (ARGS="--activos --json --no-gh")
-	@pj-trio fleet . $(ARGS)
+	@$(PJ_TRIO) fleet . $(ARGS)
 resume: ## Releva agente caído/sin cuota (ARGS="<clave> --kind cursor")
-	@pj-trio resume . $(ARGS)
+	@$(PJ_TRIO) resume . $(ARGS)
 watch: ## Observa .trio y alerta con notify-send (ARGS="--loop --ticket …")
-	@pj-trio watch . $(ARGS)
+	@$(PJ_TRIO) watch . $(ARGS)

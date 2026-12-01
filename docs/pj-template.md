@@ -71,6 +71,7 @@ Comandos diarios de flota (disponibles en el `Makefile` de cada Home Repo vía `
 - `make fleet` (`pj-trio fleet .`): estado real de cada trío (`vivo`, `sin-cuota`, `colgado`, `muerto`, `terminado`) cruzando `herdr`, `git` y `gh` (`ARGS="--activos --json --no-gh"`).
 - `make resume ARGS="<clave> --kind cursor"` (`pj-trio resume . <clave> --kind cursor`): releva un agente caído o sin cuota armando el contexto desde `HANDOFF.md`, `status.json`, `git` y `gh`.
 - `make watch ARGS="--loop"` (`pj-trio watch . --loop`): observa la flota en vivo y alerta con `notify-send` / `herdr notification show`.
+- Los tres llaman a `$(PJ_TRIO)`, que por defecto es `pj-trio` del `PATH` (`PJ_TRIO ?= pj-trio`). En una máquina sin `pj-trio` instalado se apunta a otro binario sin editar el `Makefile`: `make fleet PJ_TRIO=<ruta>` o `PJ_TRIO=<ruta> make fleet`.
 
 La fuente de verdad de cómo corre el trío (pestañas, arranque del PM, handoffs y worktrees del WK) es [robert-flo/ravn-trio](https://github.com/robert-flo/ravn-trio); acá no se duplica. Si algo choca, mandan `.agents/reglas/` y los ADR [0018](adr/0018-el-merge-es-el-de-fleet.md) (quién mergea qué, la regla de fleet) y [0027](adr/0027-topologia-centralizada-ravn-wt.md) (worktrees con `ravn-wt` en la raíz central `/z-home-repos`), y se corrige ravn-trio. [ravn-trio#23](https://github.com/robert-flo/ravn-trio/pull/23) alinea `trio-pm-prompt.md` con esa regla. Ver [ADR 0016](adr/0016-el-trio-en-herdr-vive-en-ravn-trio.md).
 
