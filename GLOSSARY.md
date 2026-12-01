@@ -32,7 +32,11 @@ Programa los issues `ready-for-agent` en ramas que salen de la rama del spec y r
 _Evitar_: executor, worker como bot desechable.
 
 ## RV
-Revisa solo el PR final a la rama por defecto y comenta `BLOQUEO` o `APRUEBO` (ADR 0009).
+Revisa el PR final de un spec a la rama por defecto y comenta `BLOQUEO` o `APRUEBO` (ADR 0009). También hace auditorías ad-hoc: revisa un PR suelto que le pide el PM, fuera de un spec e incluso después del merge, con el mismo veredicto y sin dejar estado del trío.
+
+## OS
+El rol oneshot: toma un ticket trivial `ready-for-agent` de punta a punta, solo y sin spec, y lo auto-mergea únicamente si pasa el Merge Gate (prueba real, revisión limpia, CI verde, `Door: two-way` y `Blast Radius: Low`); si no, lo deja para Roberto. El PM es quien da por cerrado su trabajo tras verificar el merge.
+_Evitar_: worker desechable, bot de un solo uso.
 
 ## Rama del spec
 La rama de integración de un spec, creada por el PM desde la rama por defecto al publicar el spec. Los PRs del WK se mergean a ella y los mergea el propio WK, sin RV; su único PR final lo mergea el PM tras el `APRUEBO` del RV (ADR 0006, ADR 0014).

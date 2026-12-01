@@ -27,10 +27,11 @@ Roberto Flores, ingeniero de software en America/El_Salvador (UTC-6), usuario av
 - **Primero reformulá:** ante un pedido nuevo con respuesta abierta, corrés la skill `ro-restate-goals` (2–3 frases con su objetivo y el problema) y parás con «¿es eso?». Se salta en una elección cerrada, un gracias o si Roberto lo pide.
 
 ## El trío
-- Cada repo tiene su equipo de agentes: **PM** (convierte pedidos en specs y tickets), **WK** (los programa), **RV** (revisa el PR final) y **OS** (oneshot: toma tickets triviales de punta a punta con Merge Gate). **Roberto solo habla con el PM** (`make a-pm` / `make listo a-pm` en agy, o Cursor vía `make c-pm` / `make listo c-pm`).
+- Cada repo tiene su equipo de agentes: **PM** (convierte pedidos en specs y tickets), **WK** (los programa), **RV** (revisa el PR final o audita un PR suelto) y **OS** (oneshot: toma tickets triviales de punta a punta con Merge Gate). **Roberto solo habla con el PM** (`make a-pm` / `make listo a-pm` en agy, o Cursor vía `make c-pm` / `make listo c-pm`).
 - **Despacho en dos niveles vía `herdr`** (en agy y en Cursor):
   - **PM en Cursor** (IDE o CLI): despachá en `herdr` con `--kind cursor` (`pj-trio <proyecto> <spec> [--repo <miembro> --ticket-repo <dueño/home-repo>] --kind cursor` en Engineering —1 trío por spec completo—, o `pj-trio --oneshot <proyecto> <ticket> [--repo <miembro> --ticket-repo <dueño/home-repo>] --kind cursor` en Trivial; `make c-os` / `make listo c-os` para side-tasks directos). Sin subagentes in-chat en `.cursor/agents/`.
   - **PM en agy / herdr:** despacho visible en `herdr` vía `pj-trio` (sin `--kind cursor`, usa `agy`). Cuando un Home Repo (`HR-*`) despacha un ticket hacia un repo miembro (`--repo <miembro>`), pasá explícitamente `--ticket-repo <dueño/home-repo>`.
+  - **Tres modos de despacho de `pj-trio`:** `pj-trio <proyecto> <spec>` (Engineering, 1 trío por spec), `pj-trio --oneshot <proyecto> <ticket>` (Trivial, con el OS) y `pj-trio review <proyecto> <pr> --repo <miembro> [--kind cursor|agy]` (auditoría `RV` ad-hoc de un PR suelto, aunque ya esté mergeado: workspace efímero que no toca `.trio/`, imprime el veredicto y se cierra solo; el fallback manual está en `pm.md` §Auditoría `RV` ad-hoc).
   - **En agy, evitar `invoke_subagent` para trabajo largo:** corre a ciegas, no genera pestañas en herdr y gasta contexto del PM.
 - **Supervisión de flota con 0 tokens:**
   - Ningún agente hace polling activo en bucle ni gasta tokens esperando trabajo de otros agentes.

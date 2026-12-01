@@ -10,6 +10,8 @@ Estático (siempre, también en CI):
 - plantillas/hijo/pj lanza cursor-agent con --yolo, --trust y la mención @.cursor/rules/;
 - no se generan subagentes in-chat en .cursor/agents/;
 - si hay specs, la ficha del PM marca el primer trabajo.
+- las reglas traen los contratos de herdr: RV ad-hoc con pj-trio review (+ fallback efímero), relevo por cuota
+  con pj-trio resume, cierre de --oneshot por el PM Orquestador con pj-trio close y el OS sin autocierre.
 - cada ficha manda a cargar logs.md, comun.md y su rol; la del PM trae su primer mensaje armado y, con
   onboarding hecho (ADR 0017), las tres fichas llevan la misión y cada rol su bloque (pasos, pruebas, exige).
 Con HUMO_AGY=1 y `agy` en el PATH (make humo / ./pj humo): abre PM-<p> con «hola» (`agy --print`, sin
@@ -117,6 +119,26 @@ for r in ("logs", "comun", "pm", "wk", "rv", "os"):
     regla = RAIZ / f".agents/reglas/{r}.md"
     if not regla.exists(): err.append(f"falta .agents/reglas/{r}.md")
     else: sin_targets_viejos(f".agents/reglas/{r}.md", regla.read_text())
+
+# Contratos de herdr que llegan al hijo por las reglas (#256): RV ad-hoc con pj-trio review (+ fallback
+# efímero), relevo por cuota con pj-trio resume, cierre de --oneshot por el PM Orquestador y OS sin autocierre.
+CONTRATOS = {
+    "pm": ["pj-trio review <proyecto> <pr> --repo <miembro> [--kind cursor|agy]", "herdr agent wait",
+           "--until working", "fuera de `.trio/`",
+           "pj-trio resume <proyecto> <ticket> --kind <cursor|agy> --role <rol> --repo <miembro> --ticket-repo <owner/repo>",
+           "HANDOFF.md", "pj-trio close", "gh pr view <M> --json state,mergedAt", "needs-roberto"],
+    "comun": ["pj-trio review"],
+    "os": ["git branch -D", "`idle`", "pj-trio close"],
+}
+for r, frags in CONTRATOS.items():
+    regla = RAIZ / f".agents/reglas/{r}.md"
+    if not regla.exists(): continue
+    txt = regla.read_text()
+    for frag in frags:
+        if frag not in txt: err.append(f".agents/reglas/{r}.md: falta «{frag}»")
+os_regla = RAIZ / ".agents/reglas/os.md"
+if os_regla.exists() and re.search(r"cerr[áa]s tu workspace|herdr workspace close", os_regla.read_text()):
+    err.append(".agents/reglas/os.md: el OS no cierra su workspace (lo cierra el PM Orquestador con pj-trio close)")
 
 for e in err: print("FALLA humo:", e)
 if err: sys.exit(1)

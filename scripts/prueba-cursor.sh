@@ -97,9 +97,21 @@ for viejo in pm os cursor-pm cursor-wk cursor-rv cursor-os; do
     ok "make -n $viejo eliminado"
   fi
 done
-PATH="$tmp/bin:$base" make -n fleet | grep -q 'pj-trio fleet \.' \
-  && PATH="$tmp/bin:$base" make -n watch | grep -q 'pj-trio watch \.' \
-  && ok "make -n fleet/watch intactos" || mal "make -n fleet/watch"
+# Flota: fleet/resume/watch corren $(PJ_TRIO) (default pj-trio) y se puede cambiar por entorno o por argumento (#256).
+mkdir -p "$tmp/bin-trio"
+printf '#!/usr/bin/env bash\necho "stub $*" >> "$PRUEBA_LOG"\n' > "$tmp/pj-trio-stub"
+printf '#!/usr/bin/env bash\necho "pj-trio-path $*" >> "$PRUEBA_LOG"\n' > "$tmp/bin-trio/pj-trio"
+chmod +x "$tmp/pj-trio-stub" "$tmp/bin-trio/pj-trio"
+for t in fleet resume watch; do
+  PATH="$tmp/bin:$base" make -n "$t" | grep -qxE "pj-trio $t \. ?" \
+    && ok "make -n $t → pj-trio $t . (default)" || { mal "make -n $t sin PJ_TRIO"; PATH="$tmp/bin:$base" make -n "$t"; }
+  corre "$tmp/bin-trio" make "$t" ARGS=--x && [ "$(cat "$log")" = "pj-trio-path $t . --x" ] \
+    && ok "make $t ejecuta pj-trio del PATH por defecto" || { mal "make $t sin PJ_TRIO"; cat "$log" "$tmp/out"; }
+  corre "$tmp/bin-trio" PJ_TRIO="$tmp/pj-trio-stub" make "$t" ARGS=--x && [ "$(cat "$log")" = "stub $t . --x" ] \
+    && ok "PJ_TRIO=<stub> make $t ejecuta el stub" || { mal "PJ_TRIO=<stub> make $t"; cat "$log" "$tmp/out"; }
+  corre "$tmp/bin-trio" make "$t" PJ_TRIO="$tmp/pj-trio-stub" ARGS=--x && [ "$(cat "$log")" = "stub $t . --x" ] \
+    && ok "make $t PJ_TRIO=<stub> ejecuta el stub" || { mal "make $t PJ_TRIO=<stub>"; cat "$log" "$tmp/out"; }
+done
 
 # 1) make listo c-pm: pull y ./pj listo primero, después mise con la regla del PM.
 if corre "$tmp/bin" make listo c-pm; then
