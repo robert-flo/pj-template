@@ -25,7 +25,7 @@ export PATH="$tmp/bin:$PATH"
 git init -q --bare "$tmp/hijo.git"
 h="$tmp/hijo"; git clone -q "$tmp/hijo.git" "$h" 2>/dev/null
 cd "$h"
-mkdir -p .github/workflows rf-dos/.git
+mkdir -p .github/workflows
 cp "$T/plantillas/hijo/pj" pj
 cp "$T/plantillas/hijo/Makefile" Makefile
 cp "$T/plantillas/hijo/pj-template.yml" .github/workflows/
@@ -36,15 +36,12 @@ area: "hijo de prueba de dry-run"
 rama_base: "master"
 template_ref: "0000000000000000000000000000000000000000"
 repos:
-  - dir: rf-uno
-    repo: robert-flo/repo-uno
+  - repo: robert-flo/repo-uno
     rama: main
-  - dir: rf-dos
-    repo: robert-flo/repo-dos
+  - repo: robert-flo/repo-dos
     rama: master
 repos_externos:
-  - dir: omarchy-ext
-    repo: omacom/omarchy-pkgs
+  - repo: omacom/omarchy-pkgs
     rama: master
 specs: []
 notas: |
@@ -58,7 +55,8 @@ git add -A && git commit -qm inicial && git push -q origin HEAD:master 2>/dev/nu
 esperar_dry_run(){
   local desc="$1" out="$2"
   if grep -qF "[dry-run] clonaría robert-flo/repo-uno en $tmp/central/.bare/repo-uno.git y $tmp/central/repos/repo-uno (rama main)" "$out" \
-     && grep -qF '[dry-run] verificaría/actualizaría rf-dos (robert-flo/repo-dos -> master); sugeriría limpiar clon viejo con ./pj clean' "$out"; then
+     && grep -qF "[dry-run] clonaría robert-flo/repo-dos en $tmp/central/.bare/repo-dos.git y $tmp/central/repos/repo-dos (rama master)" "$out" \
+     && ! grep -qi 'clon viejo' "$out"; then
     ok "$desc"
   else
     mal "$desc"
@@ -116,7 +114,6 @@ fi
 # 5) Worktree (.git como archivo): ./pj listo sin flags detecta worktree y corre clonar en --dry-run
 git -C "$h" worktree add -q "$tmp/wt" -b wt-test
 [ -f "$tmp/wt/.git" ] || { mal "no se creó .git como archivo en el worktree"; exit 1; }
-mkdir -p "$tmp/wt/rf-dos/.git"
 ( cd "$tmp/wt" && ./pj listo </dev/null ) >"$tmp/o9" 2>&1
 if grep -q "worktree detectado" "$tmp/o9" && grep -q "check: todo bien" "$tmp/o9"; then
   esperar_dry_run "worktree (.git archivo): ./pj listo detecta worktree y corre clonar en --dry-run" "$tmp/o9"
@@ -125,7 +122,7 @@ else
   cat "$tmp/o9"
 fi
 
-# 6) Stub de ravn-git-bare-clone con PJ_CLONAR_CMD: verifica BARE_HOME, WORKTREES_HOME, aviso de clon viejo y sin borrarlo
+# 6) Stub de ravn-git-bare-clone con PJ_CLONAR_CMD: verifica BARE_HOME, WORKTREES_HOME y los encabezados por repo y rama
 cat > "$tmp/bin/stub-bare" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -139,12 +136,12 @@ export STUB_LOG="$tmp/stub.log"
 PJ_RAIZ="$h" PJ_CLONAR_CMD="$tmp/bin/stub-bare" bash "$T/clone-repos.sh" >"$tmp/o10" 2>&1
 if grep -qxF "CALL BARE_HOME=$tmp/central/.bare WORKTREES_HOME=$tmp/central/repos ARGS=clone robert-flo/repo-uno" "$STUB_LOG" \
    && grep -qxF "CALL BARE_HOME=$tmp/central/.bare WORKTREES_HOME=$tmp/central/repos ARGS=clone robert-flo/repo-dos" "$STUB_LOG" \
-   && grep -qF "Aviso: existe un clon viejo en 'rf-dos/.git'" "$tmp/o10" \
-   && grep -qF "./pj clean" "$tmp/o10" \
-   && [ -d "$h/rf-dos/.git" ] \
+   && grep -qxF -- "--- [repo-uno] (robert-flo/repo-uno -> main) ---" "$tmp/o10" \
+   && grep -qxF -- "--- [repo-dos] (robert-flo/repo-dos -> master) ---" "$tmp/o10" \
+   && ! grep -qi 'clon viejo' "$tmp/o10" \
    && [ -d "$tmp/central/.bare/repo-uno.git" ] \
    && [ -d "$tmp/central/repos/repo-uno" ]; then
-  ok "stub ravn-git-bare-clone usa .bare/ y repos/ centrales, avisa clon viejo sin borrarlo"
+  ok "stub ravn-git-bare-clone usa .bare/ y repos/ centrales y encabeza con repo y rama"
 else
   mal "stub ravn-git-bare-clone"
   cat "$STUB_LOG"
@@ -160,7 +157,7 @@ else
   cat "$tmp/o11"
 fi
 
-# 8) repos_externos: se clonan como los demás y generan reglas duras de solo lectura
+# 8) repos_externos: se clonan en la raíz central como los demás y generan reglas duras de solo lectura
 PJ_RAIZ="$h" bash "$T/clone-repos.sh" --dry-run >"$tmp/o12" 2>&1
 if grep -qF "[dry-run] verificaría/actualizaría omacom/omarchy-pkgs en $tmp/central/.bare/omarchy-pkgs.git y $tmp/central/repos/omarchy-pkgs (rama master)" "$tmp/o12" \
    && grep -qxF "CALL BARE_HOME=$tmp/central/.bare WORKTREES_HOME=$tmp/central/repos ARGS=clone omacom/omarchy-pkgs" "$STUB_LOG"; then
@@ -178,5 +175,105 @@ else
   mal "generar no metió las reglas duras de los repos externos en las fichas"
   grep -n "omarchy\|upstream\|externo" "$f" || echo "(sin rastros en la ficha)"
 fi
+
+# 9) Rutas centrales literales: con la raíz por defecto del ADR 0027 el dry-run imprime
+#    /z-home-repos/.bare/<repo>.git y /z-home-repos/repos/<repo> (sin tocar disco).
+RAVN_HOME_REPOS_ROOT=/z-home-repos PJ_RAIZ="$h" bash "$T/clone-repos.sh" --dry-run >"$tmp/o13" 2>&1
+if grep -qE '^\[dry-run\] (clonaría|verificaría/actualizaría) robert-flo/repo-uno en /z-home-repos/\.bare/repo-uno\.git y /z-home-repos/repos/repo-uno \(rama main\)$' "$tmp/o13" \
+   && grep -qE '^\[dry-run\] (clonaría|verificaría/actualizaría) omacom/omarchy-pkgs en /z-home-repos/\.bare/omarchy-pkgs\.git y /z-home-repos/repos/omarchy-pkgs \(rama master\)$' "$tmp/o13"; then
+  ok "--dry-run imprime las rutas centrales literales /z-home-repos/.bare/<repo>.git y /z-home-repos/repos/<repo>"
+else
+  mal "--dry-run no imprime las rutas centrales literales"
+  cat "$tmp/o13"
+fi
+
+# 10) Fallback sin ravn-wt: gh repo clone deja el clon en la raíz central, nunca en el hijo.
+if command -v ravn-wt >/dev/null 2>&1 || command -v ravn-git-bare-clone >/dev/null 2>&1; then
+  echo "aviso fallback gh: ravn-wt instalado en esta máquina, salto la prueba"
+else
+  mkdir -p "$tmp/bin-gh"
+  cat > "$tmp/bin-gh/gh" <<'GH'
+#!/usr/bin/env bash
+[ "$1 $2" = "repo clone" ] || { echo "FALLA: gh $*" >&2; exit 99; }
+git clone -q "$GH_REMOTOS/${3##*/}.git" "$4"
+GH
+  chmod +x "$tmp/bin-gh/gh"
+  for r in repo-uno repo-dos omarchy-pkgs; do
+    git init -q --bare "$tmp/remotos/$r.git"; git clone -q "$tmp/remotos/$r.git" "$tmp/sem-$r" 2>/dev/null
+    git -C "$tmp/sem-$r" commit -q --allow-empty -m inicial
+    git -C "$tmp/sem-$r" push -q origin HEAD:main HEAD:master 2>/dev/null
+  done
+  rm -rf "$tmp/central"
+  PATH="$tmp/bin-gh:$PATH" GH_REMOTOS="$tmp/remotos" PJ_RAIZ="$h" bash "$T/clone-repos.sh" >"$tmp/o14" 2>&1 || true
+  if [ -d "$tmp/central/repos/repo-uno/.git" ] && [ "$(git -C "$tmp/central/repos/repo-uno" branch --show-current)" = main ] \
+     && [ -d "$tmp/central/repos/repo-dos/.git" ] && [ "$(git -C "$tmp/central/repos/repo-dos" branch --show-current)" = master ] \
+     && grep -qxF "OK: $tmp/central/repos/repo-uno en main" "$tmp/o14" \
+     && [ -z "$(find "$h" -mindepth 2 -maxdepth 2 -name .git -not -path "$h/.git")" ]; then
+    ok "fallback gh repo clone clona en la raíz central y no en el hijo"
+  else
+    mal "fallback gh repo clone"
+    cat "$tmp/o14"
+  fi
+  PATH="$tmp/bin-gh:$PATH" GH_REMOTOS="$tmp/remotos" PJ_RAIZ="$h" bash "$T/clone-repos.sh" >"$tmp/o15" 2>&1 || true
+  grep -qxF "OK: $tmp/central/repos/repo-uno en main" "$tmp/o15" && ! grep -q 'FALLA' "$tmp/o15" \
+    && ok "fallback gh: segunda corrida actualiza (ya existe → actualiza)" || { mal "fallback gh: segunda corrida"; cat "$tmp/o15"; }
+fi
+
+# 11) Estático: el modelo de clones heredados (dir, clon viejo) no vuelve al schema ni a clone-repos.sh.
+if ! grep -qwE 'dir|clon viejo' "$T/clone-repos.sh"; then
+  ok "clone-repos.sh no menciona dir ni clones viejos"
+else
+  mal "clone-repos.sh todavía menciona dir o clones viejos"; grep -nwE 'dir|clon viejo' "$T/clone-repos.sh"
+fi
+for f in plantillas/hijo/pj scripts/onboard.py; do
+  if ! grep -nE '\bdir:|\$\{?dir\b|\[["'"'"']dir["'"'"']\]|["'"'"']dir["'"'"']' "$T/$f"; then
+    ok "$f no lee dir de proyecto.yml"
+  else
+    mal "$f todavía lee dir"
+  fi
+done
+# onboard.py busca el stack en <WORKTREES_HOME o RAVN_HOME_REPOS_ROOT/repos>/<repo> (fallback /z-home-repos, $HOME/z-home-repos).
+if "$PY" - "$T" "$tmp" <<'PY'
+import os, sys, pathlib, importlib
+sys.path.insert(0, sys.argv[1] + "/scripts"); t = sys.argv[2]
+r = {"repo": "a/demo", "rama": "main"}
+def clon(**env):
+    for k in ("RAVN_HOME_REPOS_ROOT", "WORKTREES_HOME"): os.environ.pop(k, None)
+    os.environ.update(env); import onboard; return str(importlib.reload(onboard).clon_de(r))
+assert clon(RAVN_HOME_REPOS_ROOT="/z-home-repos") == "/z-home-repos/repos/demo", clon(RAVN_HOME_REPOS_ROOT="/z-home-repos")
+assert clon(RAVN_HOME_REPOS_ROOT=t + "/c") == t + "/c/repos/demo"
+assert clon(RAVN_HOME_REPOS_ROOT=t + "/c", WORKTREES_HOME=t + "/w") == t + "/w/demo"
+esperado = "/z-home-repos/repos/demo" if os.path.isdir("/z-home-repos") else os.path.expanduser("~/z-home-repos/repos/demo")
+assert clon() == esperado, (clon(), esperado)
+PY
+then ok "onboard.py busca el clon en la raíz central (/z-home-repos/repos/<repo>, RAVN_HOME_REPOS_ROOT, WORKTREES_HOME)"
+else mal "onboard.py no busca el clon en la raíz central"; fi
+if "$PY" - "$T/schema/proyecto.schema.json" <<'PY'
+import json, sys, jsonschema
+s = json.load(open(sys.argv[1]))
+r = s["properties"]["repos"]["items"]
+assert "dir" not in r["properties"] and "dir" not in r["required"], "repos todavía conoce dir"
+assert "Home Repo" not in s["properties"]["repos_externos"].get("description", ""), "repos_externos describe el modelo viejo"
+base = {"proyecto": "x", "area": "abc", "rama_base": "main", "specs": [], "notas": ""}
+item = {"repo": "a/b", "rama": "main"}
+jsonschema.validate({**base, "repos": [item], "repos_externos": [item]}, s)
+for k in ("repos", "repos_externos"):
+    d = {**base, "repos": []}; d[k] = [{**item, "dir": "b"}]
+    try: jsonschema.validate(d, s)
+    except jsonschema.ValidationError: continue
+    raise AssertionError(f"{k} acepta dir")
+PY
+then ok "schema: repos y repos_externos validan sin dir y rechazan dir"
+else mal "schema: repos/repos_externos y dir"; fi
+# ./pj onboard reescribe el bloque repos: con onboarding.reemplazar_repos; lo que escribe tiene que validar.
+if "$PY" - "$T" <<'PY'
+import sys, yaml, json, jsonschema
+sys.path.insert(0, sys.argv[1] + "/scripts"); import onboarding as ob
+txt = ob.reemplazar_repos("proyecto: x\narea: abc\nrama_base: main\nrepos: []\nspecs: []\nnotas: ''\n",
+                          [{"dir": "b", "repo": "a/b", "rama": "main", "nota": "n"}])
+jsonschema.validate(yaml.safe_load(txt), json.load(open(sys.argv[1] + "/schema/proyecto.schema.json")))
+PY
+then ok "onboarding.reemplazar_repos escribe repos: que valida contra el schema (sin dir)"
+else mal "onboarding.reemplazar_repos escribe repos: inválido"; fi
 
 [ "$fallas" -eq 0 ] || exit 1

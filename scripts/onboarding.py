@@ -82,8 +82,7 @@ def volcar_repos(repos):
         return ["repos: []"]
     out = ["repos:"]
     for r in repos:
-        out.append(f"  - dir: {_s(r['dir'])}")
-        out.append(f"    repo: {_s(r['repo'])}")
+        out.append(f"  - repo: {_s(r['repo'])}")
         out.append(f"    rama: {_s(r['rama'])}")
         if r.get("nota"):
             out.append(f"    nota: {_s(r['nota'])}")

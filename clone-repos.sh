@@ -26,7 +26,7 @@ mapfile -t REPOS < <("$PY" -c '
 import yaml
 p = yaml.safe_load(open("proyecto.yml")) or {}
 for r in (p.get("repos") or []) + (p.get("repos_externos") or []):
-    print(r["dir"], r["repo"], r["rama"], sep="\t")
+    print(r["repo"], r["rama"], sep="\t")
 ')
 
 if [ "${#REPOS[@]}" -eq 0 ]; then
@@ -35,24 +35,19 @@ if [ "${#REPOS[@]}" -eq 0 ]; then
 fi
 
 for entry in "${REPOS[@]}"; do
-  IFS=$'\t' read -r dir repo rama <<< "$entry"
+  IFS=$'\t' read -r repo rama <<< "$entry"
   repo_name="${repo##*/}"
+  clon="$wt_home/$repo_name"
   if [ "$dry_run" = 1 ]; then
     if [ -d "$bare_home/$repo_name.git" ]; then
-      echo "[dry-run] verificaría/actualizaría $repo en $bare_home/$repo_name.git y $wt_home/$repo_name (rama $rama)"
-      [ -d "$dir/.git" ] && echo "[dry-run] aviso: existe clon viejo en $dir/.git; podés limpiarlo cuando no tenga cambios locales con ./pj clean"
-    elif [ -d "$dir/.git" ]; then
-      echo "[dry-run] verificaría/actualizaría $dir ($repo -> $rama); sugeriría limpiar clon viejo con ./pj clean"
+      echo "[dry-run] verificaría/actualizaría $repo en $bare_home/$repo_name.git y $clon (rama $rama)"
     else
-      echo "[dry-run] clonaría $repo en $bare_home/$repo_name.git y $wt_home/$repo_name (rama $rama)"
+      echo "[dry-run] clonaría $repo en $bare_home/$repo_name.git y $clon (rama $rama)"
     fi
     continue
   fi
   echo ""
-  echo "--- [$dir] ($repo -> $rama) ---"
-  if [ -d "$dir/.git" ]; then
-    echo "Aviso: existe un clon viejo en '$dir/.git'; cuando no tenga cambios locales podés limpiarlo con './pj clean'."
-  fi
+  echo "--- [$repo_name] ($repo -> $rama) ---"
   bare_cmd="${PJ_CLONAR_CMD:-}"
   if [ -z "$bare_cmd" ] && command -v ravn-wt >/dev/null 2>&1; then
     bare_cmd="ravn-wt"
@@ -61,34 +56,35 @@ for entry in "${REPOS[@]}"; do
   fi
   if [ -n "$bare_cmd" ]; then
     "$bare_cmd" clone "$repo"
-    echo "OK: $repo en $bare_home/$repo_name.git y $wt_home/$repo_name"
+    echo "OK: $repo en $bare_home/$repo_name.git y $clon"
     continue
   fi
   echo "Aviso: ravn-wt no está instalado; usando fallback con gh repo clone."
-  if [ ! -d "$dir/.git" ]; then
-    gh repo clone "$repo" "$dir"
+  if [ ! -d "$clon/.git" ]; then
+    mkdir -p "$wt_home"
+    gh repo clone "$repo" "$clon"
   else
-    git -C "$dir" fetch --prune origin
+    git -C "$clon" fetch --prune origin
   fi
-  if ! git -C "$dir" show-ref --verify --quiet "refs/heads/$rama"; then
-    if git -C "$dir" show-ref --verify --quiet "refs/remotes/origin/$rama"; then
-      git -C "$dir" branch --track "$rama" "origin/$rama"
+  if ! git -C "$clon" show-ref --verify --quiet "refs/heads/$rama"; then
+    if git -C "$clon" show-ref --verify --quiet "refs/remotes/origin/$rama"; then
+      git -C "$clon" branch --track "$rama" "origin/$rama"
     else
       echo "Aviso: $repo no tiene la rama $rama."; continue
     fi
   fi
-  actual="$(git -C "$dir" branch --show-current || true)"
+  actual="$(git -C "$clon" branch --show-current || true)"
   if [ "$actual" != "$rama" ]; then
-    if git -C "$dir" diff --quiet && git -C "$dir" diff --cached --quiet; then
-      git -C "$dir" checkout -q "$rama"
+    if git -C "$clon" diff --quiet && git -C "$clon" diff --cached --quiet; then
+      git -C "$clon" checkout -q "$rama"
     else
-      echo "Aviso: $dir está en '$actual' con cambios locales; no lo muevo."; continue
+      echo "Aviso: $clon está en '$actual' con cambios locales; no lo muevo."; continue
     fi
   fi
-  if git -C "$dir" diff --quiet && git -C "$dir" diff --cached --quiet; then
-    git -C "$dir" pull --rebase --autostash -q || echo "Aviso: no pude actualizar $dir."
+  if git -C "$clon" diff --quiet && git -C "$clon" diff --cached --quiet; then
+    git -C "$clon" pull --rebase --autostash -q || echo "Aviso: no pude actualizar $clon."
   fi
-  echo "OK: $dir en $(git -C "$dir" branch --show-current)"
+  echo "OK: $clon en $(git -C "$clon" branch --show-current)"
 done
 echo ""
 if [ "$dry_run" = 1 ]; then
