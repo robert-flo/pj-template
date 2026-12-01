@@ -43,14 +43,14 @@ def datos(p):
         out.append("- Repos del proyecto (clonados al lado con `./clone-repos.sh`; trabajás en el clon donde te abrieron):")
         for r in p["repos"]:
             nota = f" — {r['nota'].strip()}" if r.get("nota") else ""
-            out.append(f"  - `{r['dir']}` → `{r['repo']}`, rama base `{r['rama']}`{nota}")
+            out.append(f"  - `{r['repo']}`, rama base `{r['rama']}`{nota}")
     else:
         out.append(f"- Repo único: este mismo meta-repo, rama base `{p['rama_base']}`.")
     if p["repos_externos"]:
         out.append("- Repos externos (referencia, clonados al lado, solo lectura):")
         for r in p["repos_externos"]:
             nota = f" — {r['nota'].strip()}" if r.get("nota") else ""
-            out.append(f"  - `{r['dir']}` → `{r['repo']}`, rama `{r['rama']}`{nota}")
+            out.append(f"  - `{r['repo']}`, rama `{r['rama']}`{nota}")
     out.append(f"- Rama de los PR finales: `{p['rama_base']}` (salvo que el repo que tocás diga otra arriba).")
     if p["specs"]:
         out.append("- Trabajo actual, en orden:")
@@ -238,7 +238,7 @@ def main():
     txt = gi.read_text() if gi.exists() else ""
     INICIO, FIN = f"# >>> {proy}: repos (generado) >>>", f"# <<< {proy}: repos (generado) <<<"
     extra = ["/.pj/", "/.agents/", "/.cursor/", "/.bares/", "/repos/"] if DEP else []
-    bloque = "\n".join([INICIO, "/.pj-sync/"] + extra + [f"/{r['dir']}/" for r in p["repos"]] + [f"/{r['dir']}/" for r in p["repos_externos"]] + [FIN])
+    bloque = "\n".join([INICIO, "/.pj-sync/"] + extra + [FIN])
     if re.search(BLOQUE_RE, txt, flags=re.S):
         txt = re.sub(BLOQUE_RE, lambda _: bloque, txt, count=1, flags=re.S)
     else:

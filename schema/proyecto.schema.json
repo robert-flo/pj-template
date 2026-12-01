@@ -36,15 +36,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "dir",
           "repo",
           "rama"
         ],
         "properties": {
-          "dir": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
-          },
           "repo": {
             "type": "string",
             "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
@@ -61,7 +56,7 @@
       }
     },
     "repos_externos": {
-      "description": "Repos de terceros usados como referencia: se clonan en el Home Repo como los demás, pero son de solo lectura (nunca empujar a ellos, nunca abrir PRs hacia upstream).",
+      "description": "Repos de terceros usados como referencia: misma forma que repos; se clonan como los demás en la raíz central (/z-home-repos/.bare/<repo>.git y /z-home-repos/repos/<repo>), pero son de solo lectura (nunca empujar a ellos, nunca abrir PRs hacia upstream).",
       "$ref": "#/properties/repos"
     },
     "specs": {
