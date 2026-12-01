@@ -107,13 +107,24 @@ def nombre(r):
 
 
 def clon_de(r):
-    """Clon del repo en la raíz central (ADR 0027), con la misma resolución que clone-repos.sh."""
+    """Worktree de la rama base en la raíz central (ADR 0027), o el clon plano si no hay worktree.
+
+    Layout de ravn-wt: el contenedor <WORKTREES_HOME>/<repo>/ tiene un archivo .git que apunta al
+    bare y el código vive en <WORKTREES_HOME>/<repo>/<rama>/. El fallback de gh repo clone deja un
+    clon plano en <WORKTREES_HOME>/<repo>/. Misma resolución de raíz que clone-repos.sh.
+    """
     raiz = os.environ.get("RAVN_HOME_REPOS_ROOT") or ("/z-home-repos" if os.path.isdir("/z-home-repos") else os.path.expanduser("~/z-home-repos"))
-    return pathlib.Path(os.environ.get("WORKTREES_HOME") or f"{raiz}/repos") / nombre(r)
+    contenedor = pathlib.Path(os.environ.get("WORKTREES_HOME") or f"{raiz}/repos") / nombre(r)
+    rama = r.get("rama")
+    if rama:
+        wt = contenedor / rama
+        if (wt / ".git").exists():
+            return wt
+    return contenedor
 
 
 def archivos_de(r):
-    """Nombres en la raíz del repo y objetivos del Makefile: del clon central si está, si no de GitHub."""
+    """Nombres en la raíz del repo y objetivos del Makefile: del worktree o clon central si está, si no de GitHub."""
     d = clon_de(r)
     if (d / ".git").exists():
         nombres = [x.name for x in d.iterdir()]

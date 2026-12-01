@@ -248,6 +248,56 @@ assert clon() == esperado, (clon(), esperado)
 PY
 then ok "onboard.py busca el clon en la raíz central (/z-home-repos/repos/<repo>, RAVN_HOME_REPOS_ROOT, WORKTREES_HOME)"
 else mal "onboard.py no busca el clon en la raíz central"; fi
+# 12) Layout real de ravn-wt (hallazgo del review de #117): el contenedor <repo>/ tiene un
+#     archivo .git que apunta al bare y el código vive en <repo>/<rama>/. Si clon_de() se
+#     queda en el contenedor, archivos_de() lista main/rv/… y stack() devuelve ([], []).
+#     Verificado en vivo con pj-template (main), rf-dotfiles (master) y ravn-trio (main).
+bare_wt="$tmp/central/.bare/con-wt.git"
+git init -q --bare "$bare_wt"
+sem_wt="$tmp/sem-con-wt"; git clone -q "$bare_wt" "$sem_wt" 2>/dev/null
+printf 'check:\n\ttrue\n' > "$sem_wt/Makefile"
+printf '#!/bin/sh\n' > "$sem_wt/x.sh"
+printf '{}\n' > "$sem_wt/package.json"
+git -C "$sem_wt" add -A && git -C "$sem_wt" commit -qm stack && git -C "$sem_wt" push -q origin HEAD:master
+mkdir -p "$tmp/central/repos/con-wt"
+git --git-dir="$bare_wt" worktree add -q "$tmp/central/repos/con-wt/master" master
+printf 'gitdir: %s\n' "$bare_wt" > "$tmp/central/repos/con-wt/.git"
+# El layout es el real: .git archivo en el contenedor, archivos de stack en <repo>/<rama>/.
+[ -f "$tmp/central/repos/con-wt/.git" ] && [ ! -d "$tmp/central/repos/con-wt/.git" ] \
+  && [ -f "$tmp/central/repos/con-wt/master/Makefile" ] && [ ! -e "$tmp/central/repos/con-wt/Makefile" ] \
+  || { mal "no armé el layout ravn-wt (.git archivo en el contenedor, stack en <rama>/)"; ls -la "$tmp/central/repos/con-wt" "$tmp/central/repos/con-wt/master" 2>/dev/null; }
+# Clon plano (fallback gh repo clone): se mantiene el caso <repo>/ con .git directorio y el código ahí.
+git clone -q "$bare_wt" "$tmp/central/repos/plano" 2>/dev/null
+if "$PY" - "$T" "$tmp/central" <<'PY'
+import inspect, os, sys, importlib
+sys.path.insert(0, sys.argv[1] + "/scripts")
+os.environ["RAVN_HOME_REPOS_ROOT"] = sys.argv[2]
+os.environ.pop("WORKTREES_HOME", None)
+import onboard; importlib.reload(onboard)
+# Control positivo: stack() encuentra Makefile, package.json y el script en <repo>/<rama>/.
+r = {"repo": "robert-flo/con-wt", "rama": "master"}
+d = onboard.clon_de(r)
+assert str(d) == sys.argv[2] + "/repos/con-wt/master", d
+nombres, mk = onboard.archivos_de(r)
+assert "Makefile" in nombres and "x.sh" in nombres and "package.json" in nombres, nombres
+assert "check:" in mk, mk
+probar, exige = onboard.stack(nombres, mk, "`con-wt`")
+assert any("make check" in p for p in probar), probar
+assert any("npm test" in p for p in probar), probar
+assert any("shellcheck" in e for e in exige), exige
+assert "master" not in nombres and "rv" not in nombres, nombres
+# Clon plano: sigue leyendo <WORKTREES_HOME>/<repo>/.
+plano = {"repo": "robert-flo/plano", "rama": "master"}
+d2 = onboard.clon_de(plano)
+assert str(d2) == sys.argv[2] + "/repos/plano", d2
+n2, mk2 = onboard.archivos_de(plano)
+assert "Makefile" in n2 and "check:" in mk2, (n2, mk2)
+# Aserción estática: no volver a leer solo el contenedor (el run real del RV dio stack() == ([], [])).
+src = inspect.getsource(onboard.clon_de) + inspect.getsource(onboard.archivos_de)
+assert "rama" in src and ("contenedor / rama" in src or "/ rama" in src or 'r.get("rama")' in src), src
+PY
+then ok "onboard.py lee el stack del worktree <repo>/<rama> (layout ravn-wt) y del clon plano"
+else mal "onboard.py no lee el stack del worktree <repo>/<rama>"; fi
 if "$PY" - "$T/schema/proyecto.schema.json" <<'PY'
 import json, sys, jsonschema
 s = json.load(open(sys.argv[1]))
