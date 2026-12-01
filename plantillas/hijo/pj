@@ -17,8 +17,7 @@
 #                   los datos y pregunta qué cambiar. --mostrar solo imprime; --si/--respuestas F sin preguntas.
 #   ./pj clean [--onboarding]  deshace ./pj listo para volver a probarlo: borra .pj/, lo generado en
 #                   .agents/ y .cursor/ (solo lo del manifiesto; lo propio se queda y avisa), los hooks de
-#                   pj, los enlaces de agy de este proyecto y los clones de repos sin nada local (cambios,
-#                   ignorados, worktrees, stash, commits o tags sin subir: los deja y sale con 1).
+#                   pj y los enlaces de agy de este proyecto. No toca los clones (viven en /z-home-repos).
 #                   --onboarding además deja onboarding.yml y `repos:` sin hacer (se niega si tienen
 #                   cambios sin commitear). Idempotente.
 #   ./pj agy [pm|wk|rv|os] [--solo] [args…]  ./pj listo y después abre ese agente (pm por defecto) con
@@ -45,28 +44,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 raiz="$PWD"
 proy="$(sed -nE 's/^proyecto:[[:space:]]*["'\'']?([^"'\'' #]+).*$/\1/p' proyecto.yml)"
 onboarding_hecho(){ sed -nE 's/^hecho:[[:space:]]*["'\'']?([0-9]{4}-[0-9]{2}-[0-9]{2}).*$/\1/p' onboarding.yml 2>/dev/null; }
-motivo_clon(){ # $1 = carpeta de un repo de proyecto.yml. Imprime por qué NO se puede borrar (vacío = se puede).
-  local d="$1" t
-  [ -d "$d/.git" ] || { echo "no es un clon de git"; return; }
-  [ -z "$(git -C "$d" status --porcelain 2>/dev/null)" ] || { echo "tiene cambios sin commitear"; return; }
-  [ -z "$(git -C "$d" clean -ndX 2>/dev/null)" ] || { echo "tiene archivos ignorados (.env, builds…)"; return; }
-  [ "$(git -C "$d" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')" -le 1 ] || { echo "tiene worktrees enlazados; si ya no existen en disco, git -C $d worktree prune alcanza"; return; }
-  [ -z "$(git -C "$d" stash list 2>/dev/null)" ] || { echo "tiene stash"; return; }
-  # --all incluye HEAD (detached) y los tags; --reflog, los commits que solo quedan en el reflog (un detached
-  # HEAD abandonado, versiones de antes de un rebase); --not --remotes saca lo que ya está subido.
-  [ -z "$(git -C "$d" rev-list --all --reflog --not --remotes 2>/dev/null | head -1)" ] || { echo "tiene commits sin subir (ramas, detached HEAD, tags o solo en el reflog; revisá git -C $d log --all --reflog --not --remotes)"; return; }
-  if [ -n "$(git -C "$d" tag -l | head -1)" ]; then
-    # Tags que apuntan a commits ya subidos: hay que preguntarle al remoto; si no contesta, no se borra.
-    local remotos; remotos="$(timeout 20 git -C "$d" ls-remote --tags origin 2>/dev/null)" || { echo "tiene tags y no pude compararlos con origin"; return; }
-    # Nombres exactos (sin regex: v1.0 no es v1x0), sin el ^{} de los tags anotados.
-    remotos="$(cut -f2 <<< "$remotos" | sed 's/\^{}$//')"
-    while IFS= read -r t; do
-      grep -qxF -- "$t" <<< "$remotos" || { echo "tiene el tag local ${t#refs/tags/} sin subir"; return; }
-    done < <(git -C "$d" for-each-ref --format='%(refname)' refs/tags)
-  fi
-}
 limpiar(){ # ./pj clean [--onboarding]: no necesita el template ni Python.
-  local onb=0 a n l d h dir algo=0 quedan=() motivo f g=0 slug vacio repos_vacios
+  local onb=0 a n l d h algo=0 f g=0 slug vacio repos_vacios
   for a in "$@"; do case "$a" in --onboarding) onb=1 ;; *) echo "pj: clean no conoce $a" >&2; exit 2 ;; esac; done
   slug="$(printf '%s' "$proy" | tr '[:upper:]' '[:lower:]')"
   if [ "$onb" = 1 ]; then
@@ -106,11 +85,6 @@ YML
       if [ -f "$d/$h" ] && grep -q '# pj-hook' "$d/$h"; then rm -f "$d/$h"; echo "pj: borrado hook $h"; algo=1; fi
     done
   fi
-  while IFS= read -r dir; do
-    [ -n "$dir" ] && [ -e "$dir" ] || continue
-    motivo="$(motivo_clon "$dir")"
-    if [ -n "$motivo" ]; then quedan+=("$dir ($motivo)"); else rm -rf "${dir:?}"; echo "pj: borrado clon $dir/"; algo=1; fi
-  done < <(sed -nE 's/^[[:space:]]*-?[[:space:]]*dir:[[:space:]]*["'\'']?([A-Za-z0-9][A-Za-z0-9._-]*).*$/\1/p' proyecto.yml)
   if [ -d .agents ] || [ -d .cursor ]; then
     # Solo lo que generó ./pj: el manifiesto .agents/generados.txt y los adaptadores conocidos del trío.
     # Lo versionado (extras) y los archivos propios (.cursor/mcp.json, notas…) se quedan.
@@ -137,9 +111,6 @@ YML
   if [ "$onb" = 1 ]; then
     if [ "$(cat onboarding.yml 2>/dev/null)" != "$vacio" ]; then printf '%s\n' "$vacio" > onboarding.yml; echo "pj: onboarding.yml sin hacer"; algo=1; fi
     if [ "$repos_vacios" != "$(cat proyecto.yml)" ]; then printf '%s\n' "$repos_vacios" > proyecto.yml; echo "pj: repos de proyecto.yml vacíos"; algo=1; fi
-  fi
-  if [ "${#quedan[@]}" -gt 0 ]; then
-    printf 'pj: no borré %s: guardá o subí ese trabajo y volvé a correr ./pj clean\n' "${quedan[@]}" >&2; exit 1
   fi
   if [ "$algo" = 1 ]; then echo "pj: limpio. Para rehacer: ./pj listo"; else echo "pj: nada que limpiar"; fi
 }

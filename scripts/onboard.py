@@ -86,7 +86,7 @@ def repos_nombrados(p):
                     continue
                 vistos.add(repo.lower())
                 nota = limpio(re.sub(r"^\s*(?:[-*]|\d+\.)\s*", "", l).split(":")[0])
-                out.append({"dir": nombre, "repo": repo, "rama": None, "nota": nota[:160] or None})
+                out.append({"repo": repo, "rama": None, "nota": nota[:160] or None})
     return out
 
 
@@ -99,13 +99,22 @@ def completar_repo(r, p):
         if js is None and err and NO_EXISTE.search(err[0]):
             return None  # gh dice que no existe; si gh falla por otra cosa (sin red, sin login) sigue con la rama base
         r["rama"] = (json.loads(js)["defaultBranchRef"]["name"] if js else None) or p["rama_base"]
-    r["dir"] = r.get("dir") or r["repo"].split("/", 1)[1]
     return {k: v for k, v in r.items() if v}
 
 
+def nombre(r):
+    return r["repo"].split("/", 1)[1]
+
+
+def clon_de(r):
+    """Clon del repo en la raíz central (ADR 0027), con la misma resolución que clone-repos.sh."""
+    raiz = os.environ.get("RAVN_HOME_REPOS_ROOT") or ("/z-home-repos" if os.path.isdir("/z-home-repos") else os.path.expanduser("~/z-home-repos"))
+    return pathlib.Path(os.environ.get("WORKTREES_HOME") or f"{raiz}/repos") / nombre(r)
+
+
 def archivos_de(r):
-    """Nombres en la raíz del repo y objetivos del Makefile: del clon si está, si no de GitHub."""
-    d = RAIZ / r["dir"]
+    """Nombres en la raíz del repo y objetivos del Makefile: del clon central si está, si no de GitHub."""
+    d = clon_de(r)
     if (d / ".git").exists():
         nombres = [x.name for x in d.iterdir()]
         mk = (d / "Makefile").read_text() if (d / "Makefile").exists() else ""
@@ -167,9 +176,9 @@ def recomendaciones(p, actual):
     rec["reglas_proyecto"] = [v for v in vinetas if not prohibe.search(v)]
     # primeros pasos
     if rec["repos"]:
-        dirs = ", ".join(f"`{r['dir']}`" for r in rec["repos"])
+        nombres = ", ".join(f"`{nombre(r)}`" for r in rec["repos"])
         rec["primeros_pasos"] = [
-            f"leer `README.md` y `AGENTS.md` de este meta-repo y de {dirs}",
+            f"leer `README.md` y `AGENTS.md` de este meta-repo y de {nombres}",
             "revisar los issues abiertos de cada repo (`gh issue list`) y proponerte por cuál empezar",
         ]
     else:
@@ -180,8 +189,8 @@ def recomendaciones(p, actual):
     for r in rec["repos"]:
         nombres, mk = archivos_de(r)
         if nombres is None:
-            sin_stack.append(r["dir"]); continue
-        a, b = stack(nombres, mk, f"`{r['dir']}`")
+            sin_stack.append(nombre(r)); continue
+        a, b = stack(nombres, mk, f"`{nombre(r)}`")
         probar += a; exige += b
     probar.append("cada criterio de aceptación con su prueba corrida de verdad en esta máquina y la salida o captura en el PR")
     if re.search(r"trailer|co-authored", notas + agents, re.I):
@@ -210,7 +219,7 @@ def poner(o, k, v):
 
 
 def fmt_repo(r):
-    return f"`{r['dir']}` → {r['repo']} ({r['rama']})" + (f" — {r['nota']}" if r.get("nota") else "")
+    return f"{r['repo']} ({r['rama']})" + (f" — {r['nota']}" if r.get("nota") else "")
 
 
 def aviso_stack(rec):

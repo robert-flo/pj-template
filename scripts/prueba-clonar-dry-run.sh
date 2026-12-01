@@ -225,6 +225,29 @@ if ! grep -qwE 'dir|clon viejo' "$T/clone-repos.sh"; then
 else
   mal "clone-repos.sh todavía menciona dir o clones viejos"; grep -nwE 'dir|clon viejo' "$T/clone-repos.sh"
 fi
+for f in plantillas/hijo/pj scripts/onboard.py; do
+  if ! grep -nE '\bdir:|\$\{?dir\b|\[["'"'"']dir["'"'"']\]|["'"'"']dir["'"'"']' "$T/$f"; then
+    ok "$f no lee dir de proyecto.yml"
+  else
+    mal "$f todavía lee dir"
+  fi
+done
+# onboard.py busca el stack en <WORKTREES_HOME o RAVN_HOME_REPOS_ROOT/repos>/<repo> (fallback /z-home-repos, $HOME/z-home-repos).
+if "$PY" - "$T" "$tmp" <<'PY'
+import os, sys, pathlib, importlib
+sys.path.insert(0, sys.argv[1] + "/scripts"); t = sys.argv[2]
+r = {"repo": "a/demo", "rama": "main"}
+def clon(**env):
+    for k in ("RAVN_HOME_REPOS_ROOT", "WORKTREES_HOME"): os.environ.pop(k, None)
+    os.environ.update(env); import onboard; return str(importlib.reload(onboard).clon_de(r))
+assert clon(RAVN_HOME_REPOS_ROOT="/z-home-repos") == "/z-home-repos/repos/demo", clon(RAVN_HOME_REPOS_ROOT="/z-home-repos")
+assert clon(RAVN_HOME_REPOS_ROOT=t + "/c") == t + "/c/repos/demo"
+assert clon(RAVN_HOME_REPOS_ROOT=t + "/c", WORKTREES_HOME=t + "/w") == t + "/w/demo"
+esperado = "/z-home-repos/repos/demo" if os.path.isdir("/z-home-repos") else os.path.expanduser("~/z-home-repos/repos/demo")
+assert clon() == esperado, (clon(), esperado)
+PY
+then ok "onboard.py busca el clon en la raíz central (/z-home-repos/repos/<repo>, RAVN_HOME_REPOS_ROOT, WORKTREES_HOME)"
+else mal "onboard.py no busca el clon en la raíz central"; fi
 if "$PY" - "$T/schema/proyecto.schema.json" <<'PY'
 import json, sys, jsonschema
 s = json.load(open(sys.argv[1]))

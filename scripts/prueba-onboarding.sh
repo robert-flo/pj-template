@@ -10,6 +10,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 # HOME de mentira (enlaces de agy y hooks); el python sigue viendo sus paquetes de usuario.
 PYTHONUSERBASE="$("$PY" -m site --user-base || true)"; export PYTHONUSERBASE   # en un venv sale con 1
 export HOME="$tmp/home" PJ_TEMPLATE_DIR="$T" PJ_SIN_GH=1 PJ_HOY=2026-01-02 PY
+export RAVN_HOME_REPOS_ROOT="$tmp/central"   # raíz central de clones (ADR 0027) de mentira
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig" GIT_AUTHOR_NAME=prueba GIT_AUTHOR_EMAIL=p@x GIT_COMMITTER_NAME=prueba GIT_COMMITTER_EMAIL=p@x
 mkdir -p "$HOME"; git config --file "$GIT_CONFIG_GLOBAL" init.defaultBranch master
 
@@ -55,7 +56,8 @@ git add -A && git commit -qm inicial
 ./pj onboard --mostrar | grep -q "sin hacer" && ok "onboard --mostrar: sin hacer" || mal "onboard --mostrar no dice sin hacer"
 if ./pj onboard </dev/null >"$tmp/o" 2>&1; then mal "onboard sin terminal ni --si no debería escribir"; else grep -q "Necesita una terminal" "$tmp/o" && ok "onboard sin terminal explica qué correr" || mal "onboard sin terminal: $(cat "$tmp/o")"; fi
 
-git clone -q "$tmp/demo-hijo.git" demo-hijo   # con el clon al lado, el onboarding lee su stack de ahí
+# El clon vive en la raíz central (ADR 0027); el onboarding lee su stack de ahí, no de una carpeta del hijo.
+mkdir -p "$tmp/central/repos"; git clone -q "$tmp/demo-hijo.git" "$tmp/central/repos/demo-hijo"
 ./pj onboard --si >"$tmp/o1" 2>&1 || { mal "onboard --si falló"; cat "$tmp/o1"; }
 grep -q 'repo: "robert-flo/demo-hijo"' proyecto.yml && grep -q '^#  - dir: "ejemplo"' proyecto.yml \
   && ok "onboard llena repos: desde AGENTS.md y conserva los comentarios" || mal "onboard no llenó repos: bien"
@@ -80,36 +82,15 @@ b="$(sha256sum onboarding.yml proyecto.yml; find .agents .cursor -type f -print0
 ./pj onboard --si --rehacer >/dev/null 2>&1 && [ "$a" = "$(sha256sum onboarding.yml proyecto.yml; find .agents .cursor -type f -print0 | sort -z | xargs -0 sha256sum)" ] \
   && ok "onboard --rehacer con las mismas respuestas da los mismos bytes" || mal "onboard --rehacer cambió bytes"
 
-# clean: hooks, enlaces de agy y, por cada forma de trabajo local en un clon, que el clon se quede (sale con 1).
+# clean: hooks y enlaces de agy; los clones viven en la raíz central y clean no los toca.
 git add onboarding.yml proyecto.yml && git commit -qm onboarding   # como en un hijo real: el onboarding se commitea
 ./pj hooks >/dev/null; ./pj enlazar >/dev/null
-se_queda(){ # $1 descripción, $2 texto esperado en el aviso; el estado ya está armado en demo-hijo
-  if ./pj clean >"$tmp/c" 2>&1; then mal "clean borró o aceptó un clon que $1"
-  elif [ -d demo-hijo/.git ] && grep -q "demo-hijo ($2" "$tmp/c"; then ok "clean no borra un clon que $1 y avisa"
-  else mal "clean con un clon que $1: $(cat "$tmp/c")"; fi
-}
-echo x > demo-hijo/sucio;                                       se_queda "tiene cambios sin commitear" "tiene cambios sin commitear"; rm demo-hijo/sucio
-echo .env >> demo-hijo/.git/info/exclude; echo SECRETO=1 > demo-hijo/.env
-se_queda "tiene archivos ignorados (.env)" "tiene archivos ignorados"
-[ -f demo-hijo/.env ] || mal "clean borró el .env ignorado"; rm demo-hijo/.env
-git -C demo-hijo worktree add -q ../demo-hijo-wt-1-x -b wt-1 2>/dev/null; echo y > demo-hijo-wt-1-x/en-stage; git -C demo-hijo-wt-1-x add en-stage
-se_queda "tiene un worktree enlazado con trabajo en stage" "tiene worktrees enlazados"
-git -C demo-hijo-wt-1-x diff --cached --quiet && mal "clean rompió el worktree enlazado" || true
-git -C demo-hijo worktree remove -f ../demo-hijo-wt-1-x; git -C demo-hijo branch -qD wt-1
-git -C demo-hijo checkout -q --detach; git -C demo-hijo commit -q --allow-empty -m "en detached HEAD"
-se_queda "tiene un commit en detached HEAD" "tiene commits sin subir"; git -C demo-hijo checkout -q master 2>/dev/null
-se_queda "tiene un commit de un detached HEAD abandonado (solo en el reflog)" "tiene commits sin subir"
-git -C demo-hijo reflog expire --expire-unreachable=now --all && git -C demo-hijo gc -q --prune=now
-git -C demo-hijo tag local-1
-se_queda "tiene un tag local sin subir" "tiene el tag local local-1"; git -C demo-hijo tag -d local-1 >/dev/null
-git -C demo-hijo tag v1x0 && git -C demo-hijo push -q origin v1x0 && git -C demo-hijo tag v1.0
-se_queda "tiene el tag local v1.0 y el remoto solo v1x0 (sin regex)" "tiene el tag local v1.0 sin subir"; git -C demo-hijo tag -d v1.0 >/dev/null
 
 # --onboarding no pisa cambios sin commitear y, si se niega, no borra nada.
 ./pj >/dev/null; ./pj hooks >/dev/null; ./pj enlazar >/dev/null   # los clean de arriba ya borraron lo generado
 echo "# nota mía sin commitear" >> onboarding.yml
 if ./pj clean --onboarding >"$tmp/c" 2>&1; then mal "clean --onboarding pisó onboarding.yml con cambios sin commitear"
-elif grep -q "nota mía sin commitear" onboarding.yml && [ -d demo-hijo ] && [ -f .agents/agents/PM-demo.md ] && grep -q "onboarding.yml tiene cambios sin commitear" "$tmp/c"
+elif grep -q "nota mía sin commitear" onboarding.yml && [ -f .agents/agents/PM-demo.md ] && grep -q "onboarding.yml tiene cambios sin commitear" "$tmp/c"
 then ok "clean --onboarding se niega si onboarding.yml tiene cambios sin commitear, sin borrar nada"
 else mal "clean --onboarding con onboarding.yml modificado: $(cat "$tmp/c")"; fi
 git checkout -q -- onboarding.yml
@@ -117,9 +98,9 @@ git checkout -q -- onboarding.yml
 # Lo propio en .cursor/ y .agents/ (ignorado por git, fuera del manifiesto) se queda.
 echo '{}' > .cursor/mcp.json; echo notas > .agents/mis-notas.md
 ./pj clean --onboarding >"$tmp/c2" 2>&1 || { mal "clean --onboarding falló"; cat "$tmp/c2"; }
-[ ! -e demo-hijo ] && [ ! -e .pj ] && [ ! -e .agents/agents ] && [ ! -e .cursor/rules ] && [ -f .agents/propio.md ] \
+[ -d "$tmp/central/repos/demo-hijo/.git" ] && [ ! -e .pj ] && [ ! -e .agents/agents ] && [ ! -e .cursor/rules ] && [ -f .agents/propio.md ] \
   && [ -z "$(ls "$HOME/.gemini/config/agents")" ] && [ ! -e .git/hooks/post-merge ] \
-  && ok "clean borra .pj, lo generado, hooks, enlaces de agy y el clon limpio; deja los extras" || { mal "clean dejó cosas"; cat "$tmp/c2"; ls -a . .agents; }
+  && ok "clean borra .pj, lo generado, hooks y enlaces de agy; deja los extras y no toca el clon central" || { mal "clean dejó cosas"; cat "$tmp/c2"; ls -a . .agents; }
 [ -f .cursor/mcp.json ] && [ -f .agents/mis-notas.md ] && grep -q "dejé 2 archivos propios" "$tmp/c2" \
   && ok "clean deja los archivos propios de .cursor/ y .agents/ y avisa" || { mal "clean y archivos propios"; cat "$tmp/c2"; }
 "$PY" -c "import sys; sys.path.insert(0,'$T/scripts'); import onboarding as ob; sys.exit(open('onboarding.yml').read() != ob.volcar(ob.vacio(), 'demo'))" \
@@ -127,7 +108,8 @@ echo '{}' > .cursor/mcp.json; echo notas > .agents/mis-notas.md
   && ok "clean --onboarding deja onboarding.yml y repos: sin hacer (mismos bytes que onboard.py)" || { mal "clean --onboarding: estado sin hacer"; cat onboarding.yml; }
 ./pj clean --onboarding 2>&1 | grep -qx "pj: nada que limpiar" && ok "clean por segunda vez: nada que limpiar (ya sin hacer, no se niega)" || mal "clean no es idempotente"
 git diff --quiet -- AGENTS.md README.md && ok "clean no toca los archivos versionados de mano" || mal "clean tocó archivos versionados"
-# Sin clon y sin gh, el resumen avisa que faltan las líneas de stack.
+# Sin clon central y sin gh, el resumen avisa que faltan las líneas de stack.
+mv "$tmp/central/repos/demo-hijo" "$tmp/demo-hijo-aparte"
 ./pj onboard --si >"$tmp/o4" 2>&1 && grep -q "aviso: sin las líneas de stack (Makefile, chezmoi, npm…) de demo-hijo" "$tmp/o4" \
   && ok "onboard avisa en el resumen cuando no pudo leer el stack (sin clon ni gh)" || { mal "onboard sin stack no avisa"; cat "$tmp/o4"; }
 
@@ -149,7 +131,7 @@ chmod +x "$tmp/bin/gh"
 git init -q --bare "$tmp/pj-viejo.git"; v="$tmp/nh/rf-pj-viejo"; git clone -q "$tmp/pj-viejo.git" "$v" 2>/dev/null
 cp pj Makefile AGENTS.md README.md .gitignore "$v/"; mkdir -p "$v/.github/workflows"; cp .github/workflows/pj-template.yml "$v/.github/workflows/"
 sed -e 's/^proyecto: "demo"/proyecto: "viejo"/' -e '/^extras:/,$d' proyecto.yml > "$v/proyecto.yml"
-"$PY" -c "import sys; sys.path.insert(0,'$T/scripts'); import onboarding as ob, pathlib; p=pathlib.Path('$v/proyecto.yml'); p.write_text(ob.reemplazar_repos(p.read_text(), [{'dir':'demo-hijo','repo':'robert-flo/demo-hijo','rama':'master'}]))"
+"$PY" -c "import sys; sys.path.insert(0,'$T/scripts'); import onboarding as ob, pathlib; p=pathlib.Path('$v/proyecto.yml'); p.write_text(ob.reemplazar_repos(p.read_text(), [{'repo':'robert-flo/demo-hijo','rama':'master'}]))"
 git -C "$v" add -A && git -C "$v" commit -qm viejo && git -C "$v" push -q origin HEAD:master
 git clone -q "$tmp/demo-hijo.git" "$v/demo-hijo"; echo local > "$v/demo-hijo/trabajo"
 antes="$(sha256sum "$v/proyecto.yml")"; remoto_antes="$(git -C "$tmp/pj-viejo.git" rev-parse master)"
