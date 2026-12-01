@@ -67,6 +67,12 @@ La llave viva y funcional ya existe en `robert-flo/ravn-trio-arch`. Se sincroniz
 4. El runner de GitHub Actions toma `${{ secrets.GPG_PRIVATE_KEY }}` y `${{ secrets.GPG_PASSPHRASE }}` del repo origen y ejecuta `gh secret set` contra el repo destino.
 5. El script espera a que el run termine en verde y en el bloque `trap EXIT` borra de inmediato la rama remota efímera.
 
+Si la llave no tiene passphrase, `GPG_PASSPHRASE` se carga igualmente como cadena vacía. `gh secret set` rechaza un valor vacío pasado por bandera (`-b ""`), pero lo acepta por stdin:
+
+```bash
+printf '' | gh secret set GPG_PASSPHRASE -R robert-flo/<repo>-arch
+```
+
 ---
 
 ### Paso 3: Disparar la publicación en GitHub Actions
