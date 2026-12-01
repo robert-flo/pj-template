@@ -37,10 +37,9 @@ proyecto: "$P"                 # nombre del trío: PM-<proyecto>, WK-<proyecto>,
 area: "pj-$P (completá en una frase)"
 rama_base: "main"              # rama de los PR finales
 template_ref: "$SHA"   # SHA de robert-flo/pj-template; lo sube el PR de sync
-# Repos hijos (vacío en proyectos de un solo repo). dir = carpeta local, ignorada en .gitignore.
+# Repos hijos (vacío en proyectos de un solo repo). Se clonan en /z-home-repos/repos y /z-home-repos/.bare (ravn-wt; ya existe → actualiza).
 repos: []
-#  - dir: "rf-ejemplo"
-#    repo: "robert-flo/ejemplo"
+#  - repo: "robert-flo/ejemplo"
 #    rama: "main"
 #    nota: "qué es este repo en una frase"
 # Specs en curso: ref = dueño/repo#N, orden entero, exactamente uno con primero: true.

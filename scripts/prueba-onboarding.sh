@@ -28,7 +28,7 @@ area: "hijo de prueba del onboarding"
 rama_base: "master"
 template_ref: "0000000000000000000000000000000000000000"
 repos: []
-#  - dir: "ejemplo"
+#  - repo: "robert-flo/ejemplo"
 specs: []
 notas: |
   Hijo de prueba. Nunca PRs a upstream. Los commits van sin trailers de agente.
@@ -59,7 +59,7 @@ if ./pj onboard </dev/null >"$tmp/o" 2>&1; then mal "onboard sin terminal ni --s
 # El clon vive en la raíz central (ADR 0027); el onboarding lee su stack de ahí, no de una carpeta del hijo.
 mkdir -p "$tmp/central/repos"; git clone -q "$tmp/demo-hijo.git" "$tmp/central/repos/demo-hijo"
 ./pj onboard --si >"$tmp/o1" 2>&1 || { mal "onboard --si falló"; cat "$tmp/o1"; }
-grep -q 'repo: "robert-flo/demo-hijo"' proyecto.yml && grep -q '^#  - dir: "ejemplo"' proyecto.yml \
+grep -q 'repo: "robert-flo/demo-hijo"' proyecto.yml && grep -q '^#  - repo: "robert-flo/ejemplo"' proyecto.yml \
   && ok "onboard llena repos: desde AGENTS.md y conserva los comentarios" || mal "onboard no llenó repos: bien"
 grep -q 'hecho: "2026-01-02"' onboarding.yml && grep -q 'Meta-repo de prueba del onboarding' onboarding.yml \
   && grep -q 'Nunca abrir PRs hacia upstream' onboarding.yml && grep -q 'make check' onboarding.yml \
@@ -104,7 +104,7 @@ echo '{}' > .cursor/mcp.json; echo notas > .agents/mis-notas.md
 [ -f .cursor/mcp.json ] && [ -f .agents/mis-notas.md ] && grep -q "dejé 2 archivos propios" "$tmp/c2" \
   && ok "clean deja los archivos propios de .cursor/ y .agents/ y avisa" || { mal "clean y archivos propios"; cat "$tmp/c2"; }
 "$PY" -c "import sys; sys.path.insert(0,'$T/scripts'); import onboarding as ob; sys.exit(open('onboarding.yml').read() != ob.volcar(ob.vacio(), 'demo'))" \
-  && grep -qx 'repos: \[\]' proyecto.yml && grep -q '^#  - dir: "ejemplo"' proyecto.yml \
+  && grep -qx 'repos: \[\]' proyecto.yml && grep -q '^#  - repo: "robert-flo/ejemplo"' proyecto.yml \
   && ok "clean --onboarding deja onboarding.yml y repos: sin hacer (mismos bytes que onboard.py)" || { mal "clean --onboarding: estado sin hacer"; cat onboarding.yml; }
 ./pj clean --onboarding 2>&1 | grep -qx "pj: nada que limpiar" && ok "clean por segunda vez: nada que limpiar (ya sin hacer, no se niega)" || mal "clean no es idempotente"
 git diff --quiet -- AGENTS.md README.md && ok "clean no toca los archivos versionados de mano" || mal "clean tocó archivos versionados"
