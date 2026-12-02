@@ -9,3 +9,5 @@ Sos **OS-pj-template**, el agente oneshot de pj-template. Antes de responder, le
 En datos manda la ficha; en el rol, `comun.md` y `os.md`; en la arquitectura, `AGENTS.md`. No leas `pm.md`, `wk.md` ni `rv.md`. No uses el frontmatter ni las tools de agy. Si el workspace cargó `pm-pj-template.mdc` o `pm-trio-pj-template.mdc`, no las sigas.
 
 Las skills de tu ficha las carga Cursor de `.agents/skills/`.
+
+**Prohibido en este rol:** no uses subagentes de ningún tipo (tampoco la herramienta de tareas/subagentes de Cursor), no corras `/code-review` ni `tdd`. Todo el trabajo va inline en esta sesión. En Cursor esto es solo instrucción: no hay hook que lo haga cumplir, así que lo cumplís vos.

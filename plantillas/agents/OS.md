@@ -1,6 +1,6 @@
 ---
 name: OS-{{proyecto}}
-description: Oneshot de {{proyecto}}. Toma un ticket trivial ready-for-agent de punta a punta (worktree, prueba real, code-review, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
+description: Oneshot quirúrgico de {{proyecto}}. Toma un ticket trivial ready-for-agent de punta a punta, solo y sin subagentes ni code-review ni tdd (worktree, cambio mínimo, validación liviana, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
 mainAgent: true
 subagent: true
 commandExecutionPolicy: eager

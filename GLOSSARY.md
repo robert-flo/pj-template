@@ -35,7 +35,7 @@ _Evitar_: executor, worker como bot desechable.
 Revisa el PR final de un spec a la rama por defecto y comenta `BLOQUEO` o `APRUEBO` (ADR 0009). También hace auditorías ad-hoc: revisa un PR suelto que le pide el PM, fuera de un spec e incluso después del merge, con el mismo veredicto y sin dejar estado del trío.
 
 ## OS
-El rol oneshot: toma un ticket trivial `ready-for-agent` de punta a punta, solo y sin spec, y lo auto-mergea únicamente si pasa el Merge Gate (prueba real, revisión limpia, CI verde, `Door: two-way` y `Blast Radius: Low`); si no, lo deja para Roberto. El PM es quien da por cerrado su trabajo tras verificar el merge.
+El rol oneshot quirúrgico: toma un ticket trivial `ready-for-agent` de punta a punta, solo, sin spec, sin subagentes y sin revisión de código, y lo auto-mergea únicamente si pasa el Merge Gate (validación liviana, CI verde, PR mergeable, `Door: two-way` y `Blast Radius: Low`); si no, lo deja para Roberto. Lo que amerita revisión va por el trío. El PM es quien da por cerrado su trabajo tras verificar el merge.
 _Evitar_: worker desechable, bot de un solo uso.
 
 ## Rama del spec

@@ -195,6 +195,35 @@ for e in err: print("FALLA", e)
 print("ok   tools por rol: OS sin subagentes; PM, WK y RV con la lista completa" if not err else "")
 sys.exit(1 if err else 0)
 PY
+# OS quirúrgico (pj-template#122): skills mínimas, flujo sin code-review/tdd/subagentes y
+# prohibición explícita en la regla y en el adaptador de Cursor; WK y RV conservan su revisión.
+"$PY" - "$T" <<'PY' || fallas=$((fallas+1))
+import pathlib, re, sys, yaml
+T = pathlib.Path(sys.argv[1])
+err = []
+for f in sorted(pathlib.Path(".agents/agents").glob("*.md")):
+    rol = f.name.split("-", 1)[0].lower()
+    sk = [s.split("/", 1)[1] for s in yaml.safe_load(f.read_text().split("---")[1]).get("skills") or []]
+    if rol == "os":
+        base = [s for s in sk if s in {"ro-restate-goals", "implement", "pr", "tdd", "code-review", "diagnosing-bugs", "codebase-design"}]
+        if base != ["ro-restate-goals", "implement", "pr"]: err.append(f"{f}: OS debe declarar ro-restate-goals, implement y pr, y nada de tdd/code-review/diagnosing-bugs/codebase-design: {sk}")
+    if rol == "wk" and not {"code-review", "tdd"} <= set(sk): err.append(f"{f}: WK perdió code-review o tdd")
+    if rol == "rv" and "code-review" not in sk: err.append(f"{f}: RV perdió code-review")
+regla = (T / ".agents/reglas/os.md").read_text()
+flujo = re.search(r"^## Tu flujo.*?(?=^## )", regla, re.M | re.S)
+if not flujo: err.append("os.md: falta ## Tu flujo")
+elif re.search(r"code-review|\btdd\b|subagente", flujo.group(0)): err.append("os.md: el flujo de OS vuelve a pedir code-review, tdd o subagentes")
+for frag in ("target liviano del `Makefile`", "declarado en el ticket o en el onboarding", "reportás en `## Evidence`",
+             "No invocás subagentes", "ravn-wt", "Co-authored-by", "--match-head-commit", "`Door: two-way` **y** `Blast Radius: Low`",
+             "needs-roberto", "git branch -D", "pj-trio close", "No hay guarda extra por tocar código ejecutable"):
+    if frag not in regla: err.append(f"os.md: falta «{frag}»")
+cur = (T / "plantillas/cursor/os.md").read_text()
+if not re.search(r"no uses subagentes.*no corras `/code-review` ni `tdd`", cur): err.append("plantillas/cursor/os.md: falta la prohibición de subagentes, code-review y tdd")
+if (T / ".cursor/hooks.json").exists() or (T / "plantillas/cursor/hooks.json").exists(): err.append("no se usa .cursor/hooks.json (decisión de Roberto)")
+for e in err: print("FALLA", e)
+print("ok   OS quirúrgico: skills mínimas, sin code-review/tdd/subagentes en su flujo; WK y RV conservan su revisión" if not err else "")
+sys.exit(1 if err else 0)
+PY
 "$PY" "$T/scripts/humo.py" || fallas=$((fallas+1))
 for f in "$T"/scripts/*.sh "$T"/clone-repos.sh "$T"/plantillas/hijo/pj; do bash -n "$f" || mal "sintaxis $f"; done; ok "sintaxis bash"
 "$PY" -c 'import yaml,glob,os;[yaml.safe_load(open(f)) for f in glob.glob(".github/workflows/*.yml")+["family.yml","proyecto.yml"] if os.path.exists(f)]' && ok "YAML válido" || mal "YAML inválido"
