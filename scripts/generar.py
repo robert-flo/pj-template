@@ -187,7 +187,6 @@ def main():
     proy, slug = p["proyecto"], p["proyecto"].lower()
     o = cargar_onboarding()
     base = {"proyecto": proy, "slug": slug, "datos": datos(p), "primer_trabajo": primer_trabajo(p),
-            "tools_yaml": "\n".join(f"  - {t}" for t in roles["tools"]),
             "alma": alma(p, o), "primeros_pasos": primeros_pasos(o), "primer_mensaje": primer_mensaje(p, o),
             "como_probar": bloque_rol(o, "wk", "como_probar", "Cómo probás en este proyecto (onboarding):"),
             "exige": bloque_rol(o, "rv", "exige", "En este proyecto exigís (onboarding):"),
@@ -198,7 +197,13 @@ def main():
         faltan = [s for s in skills if lock and s not in lock]
         if faltan:
             die(f"skills de {rol} que no están en skills-lock.json: {faltan}")
-        v = dict(base, skills_yaml="\n".join(f"  - skills/{s}" for s in skills),
+        excluir = set((roles.get("tools_excluir") or {}).get(rol) or [])
+        desconocidas = excluir - set(roles["tools"])
+        if desconocidas:
+            die(f"tools_excluir de {rol} nombra tools que no están en tools: {sorted(desconocidas)}")
+        tools = [t for t in roles["tools"] if t not in excluir]
+        v = dict(base, tools_yaml="\n".join(f"  - {t}" for t in tools),
+                 skills_yaml="\n".join(f"  - skills/{s}" for s in skills),
                  skills_inline=", ".join(f"`{s}`" for s in skills))
         salida[f".agents/agents/{rol.upper()}-{proy}.md"] = (render(f"plantillas/agents/{rol.upper()}.md", v), 0o644)
     salida[f".cursor/rules/pm-{slug}.mdc"] = (render("plantillas/cursor/pm.mdc", base), 0o644)

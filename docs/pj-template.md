@@ -21,7 +21,7 @@ El hijo versiona solo **8 archivos**: `proyecto.yml`, `onboarding.yml` (el alma 
 | --- | --- | --- |
 | Reglas comunes, de rol y de logs | `.agents/reglas/{logs,comun,pm,wk,rv}.md` | pj-template (al hijo lo copia `./pj`) |
 | Skills | `.agents/skills/` + `skills-lock.json` | CI de pj-template, desde `robert-flo/skills@personal` |
-| Skills por rol | `plantillas/roles.yml` (+ `skills_extra` del hijo) | pj-template / el hijo |
+| Skills y tools por rol | `plantillas/roles.yml` (+ `skills_extra` del hijo; `tools_excluir` resta tools a un rol) | pj-template / el hijo |
 | Esquema de `proyecto.yml` | `schema/proyecto.schema.json` | pj-template |
 | Archivos fijos del hijo | `plantillas/hijo/{pj,Makefile,pj-template.yml,gitignore}` (`Makefile`: atajos simétricos `a-*` / `c-*` y `make listo <target>`, [ADR 0024](adr/0024-convencion-simetrica-a-c-y-listo.md)) | pj-template (el PR de sync los actualiza) |
 | Fichas de agy | `.agents/agents/{PM,WK,RV}-<proyecto>.md` | `scripts/generar.py` |
