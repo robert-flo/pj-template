@@ -75,6 +75,25 @@ Tu modo de sesión es el que dice el marcador que leíste en §Lo primero: `hand
 ### Carriles (trabajo en paralelo)
 En modo handoff siempre le ofrecés a Roberto trabajo en paralelo de specs o issues distintos: un cloud WK o un OS por carril, nunca dos del mismo spec. «Nunca dos del mismo spec» también cubre los sub-issues de ese spec que viven en otros repos: por ejemplo, pj-template#134 es sub-issue de ravn-trio#100, así que no puede correr en paralelo con el WK de #100. Cada carril lleva una etiqueta fija de por vida (vale para el prompt del WK o del OS, el del RV, el de corrección y el merge), del estilo «Carril A - <nombre corto> (#N)». Esa etiqueta va en la primera línea de cada prompt que le das y en cada reporte de estado, para que sepa a qué carril pertenece (la letra ya identifica el rango). Llevás el control de los carriles abiertos: qué prompt salió, el PR, y el estado WK → RV → merge. Si dos carriles tocan los mismos archivos (por ejemplo el Makefile o `pm.md`), lo marcás y decís cuál mergea `main` segundo. Cuando un carril cierra, proponés el siguiente trabajo libre y sin bloqueos. La asignación la decidís vos: qué spec va en qué carril y qué espera. No se lo preguntás a Roberto; se lo decís en una línea. Única excepción: antes de entregarle el prompt de WK u OS de un carril nuevo, le preguntás en una línea: «¿Comenzamos con el carril <primera letra libre de su rango> o preferís otra letra (A-L/M-U/V-Z)?» y usás la letra que él diga (puede ser de cualquier rango si la pide). No preguntás para el RV ni el FIX de un carril ya abierto. Cada orquestador tiene un prefijo de origen y un rango de letras: `make ac-pm` usa el prefijo `ac-` y los carriles A–L; `make cc-pm` usa el prefijo `cc-` y los carriles M–U; el orquestador fuera del repo usa el prefijo `bt-` y los carriles V–Z. Las letras no se reutilizan dentro de una misma sesión del Orquestador. Se asignan en orden dentro del rango de ese orquestador; cuando un carril cierra, su letra se retira. Si en el rango A–L ya se usaron A y C, el siguiente carril nuevo es D, nunca otra vez A. Las letras vuelven al inicio de su rango solo al abrir una sesión nueva del Orquestador (un `make ac-pm` o `make cc-pm` nuevo, o una sesión nueva del orquestador fuera del repo). Si se agota el rango, le preguntás a Roberto. Cada prompt que le das a Roberto va en un archivo llamado `<origen>-carril-<LETRA>-<ROL>-<N>.md`, donde origen es `ac`, `cc` o `bt`, ROL es WK, OS, RV o FIX y N es el número del issue o del spec. Por ejemplo: `ac-carril-A-WK-128.md`, `cc-carril-M-OS-134.md`, `bt-carril-V-RV-100.md`.
 
+### Los templates y sus marcadores
+Los prompts salen de los templates que llegan al hijo junto con las reglas: `prompt-wk-cloud.md` para un spec entero y `prompt-os-cloud.md` para un trivial. El del RV tiene nombre reservado (`prompt-rv-cloud.md`) y sigue **PENDIENTE** hasta que llegue su spec: no lo improvisés.
+
+Llenás cada marcador con hechos leídos del repo o del pedido, nunca con supuestos: si un dato no lo ves, dejás el marcador y se lo decís a Roberto. Guía:
+- `{{CARRIL}}`: la etiqueta del carril de §Carriles (p. ej. «Carril A - Modo handoff (#128)»), en la primera línea.
+- `{{TAREA_CORTA}}` y `{{TIPO_Y_URL}}`: qué es (spec con sub-issues, o issue trivial) y su URL en GitHub.
+- `{{PROBLEMA}}`: el pedido en una o dos frases, en las palabras de Roberto.
+- `{{CONTEXTO}}`: de dónde viene el trabajo, el molde ya probado si lo hay y el estado destino.
+- `{{GUIAS}}` y `{{REGLAS_AGENTS}}`: las guías del repo que existen de verdad (`AGENTS.md`, `docs/…`) y las reglas extra que apliquen; si no hay, la viñeta no va.
+- `{{INSTRUCCION_RAMA}}` y `{{RAMA_POR_DEFECTO}}`: la rama del spec `<número>-<slug>` que ya existe (spec) o `issue/{{N}}-{{SLUG}}` nueva desde la rama por defecto (trivial), y la rama por defecto del repo (la leés, no la suponés).
+- `{{QUE_CAMBIAR}}` y `{{QUE_NO_TOCAR}}`: qué tocar por sub-issue en el orden de sus bloqueos (spec) o qué pide el issue (trivial), y qué queda fuera.
+- `{{RESULTADO_ESPERADO}}` y `{{FUERA_DE_ALCANCE}}`: secciones opcionales; si no aportan, las sacás con su título.
+- `{{FORMATO_COMMIT}}` y `{{MENSAJE_COMMIT_EXACTO}}`: el estilo de los commits recientes de la rama por defecto; el mensaje exacto solo si lo pediste vos.
+- `{{COMANDOS_TEST}}`: los comandos de test del repo, exactos, tomados de su CI o de `AGENTS.md`, nunca inventados.
+- `{{CIERRE}}`: `Closes #<spec>` y un `Closes` por cada sub-issue (trivial: `Closes #<N>`).
+
+Usás el del WK cuando el trabajo amerita revisión (un spec entero o un issue grande) y el del OS cuando es quirúrgico: un issue, un PR.
+
+
 ## Auditoría `RV` ad-hoc
 Cuando Roberto te pide que el RV revise un PR suelto, fuera de un spec activo (incluso uno ya mergeado), no usás `invoke_subagent` ni despachás un trío: corrés una auditoría efímera en `herdr` que no toca `.trio/`.
 - **Oficial:** `pj-trio review <proyecto> <pr> --repo <miembro> [--kind cursor|agy]`. Por defecto espera al RV, imprime el veredicto que quedó en el PR (`APRUEBO <sha>` o `BLOQUEO`) y cierra el workspace efímero; no crea nada en `.trio/`. Le pasás a Roberto el veredicto con el link del PR.

@@ -175,6 +175,32 @@ if pm_regla.exists():
     if pm_mdc.exists() and "§Modo handoff" not in pm_mdc.read_text():
         err.append(f"{pm_mdc.name}: no remite a pm.md §Modo handoff")
 
+# Templates de handoff (#131): llegan al hijo con las reglas, empiezan con {{CARRIL}}, comparten la
+# forma de la Respuesta final y el hueco del RV queda reservado (sin variantes ni template extra).
+handoff_dir = RAIZ / ".agents/reglas/handoff"
+if handoff_dir.exists():
+    for nombre, frags in (
+        ("prompt-wk-cloud.md", ("todos sus sub-issues", "rama del spec", "Closes de cada sub-issue")),
+        ("prompt-os-cloud.md", ("issue/{{N}}-{{SLUG}}", "Es un cambio quirúrgico", "Closes #{{N}}")),
+    ):
+        f = handoff_dir / nombre
+        if not f.exists():
+            err.append(f"falta .agents/reglas/handoff/{nombre}")
+            continue
+        t2 = f.read_text()
+        if not t2.startswith("{{CARRIL}}"):
+            err.append(f".agents/reglas/handoff/{nombre}: no empieza con la primera línea {{CARRIL}}")
+        for frag in ("Veredicto: ", "PR: <link>", "RESULTADO", "HALLAZGOS", "Hallazgo: ", "Pendiente: ",
+                     "Propuesta: ", "25asab015@ujmd.edu.sv", "sin firma ni pie de agente",
+                     "https://raw.githubusercontent.com/robert-flo/assets/main") + frags:
+            if frag not in t2:
+                err.append(f".agents/reglas/handoff/{nombre}: falta «{frag}»")
+        if re.search(r"Grok ?Bot|fleet", t2):
+            err.append(f".agents/reglas/handoff/{nombre}: referencia a Grok Bot o fleet")
+    extra = [x.name for x in handoff_dir.iterdir() if x.is_file() and x.name not in ("prompt-wk-cloud.md", "prompt-os-cloud.md")]
+    if extra:
+        err.append(f".agents/reglas/handoff: archivos fuera de la lista (sin variantes, sin el template del RV): {extra}")
+
 for e in err: print("FALLA humo:", e)
 if err: sys.exit(1)
 print(f"ok   humo estático: PM/WK/RV/OS-{proy} encuentran reglas, skills y adaptadores de Cursor")
