@@ -204,7 +204,7 @@ if handoff_dir.exists():
             if frag not in t2:
                 err.append(f".agents/reglas/handoff/{nombre}: falta «{frag}»")
         if re.search(r"Grok ?Bot|fleet", t2):
-            err.append(f".agents/reglas/handoff/{nombre}: referencia a Grok Bot o fleet")
+            err.append(f".agents/reglas/handoff/{nombre}: referencia al bot de Grok o a la flota de bots")
     extra = [x.name for x in handoff_dir.iterdir() if x.is_file() and x.name not in ("prompt-wk-cloud.md", "prompt-os-cloud.md")]
     if extra:
         err.append(f".agents/reglas/handoff: archivos fuera de la lista (sin variantes, sin el template del RV): {extra}")
