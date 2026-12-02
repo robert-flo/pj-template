@@ -46,6 +46,9 @@ _Evitar_: feature branch.
 CI verde, sin hallazgos de seguridad, sin hilos de review de bots abiertos y con prueba real de cada criterio. Los gates que solo esperan a un humano no cuentan.
 _Evitar_: CLEAN, done.
 
+## Modo handoff
+El modo del PM Orquestador en el que no despacha ni supervisa en `herdr`: entrega prompts para cloud agents (el del WK para un spec entero, el del OS para un trivial), verifica la Respuesta final, pide el RV y, con `APRUEBO <sha>` sobre el head actual, mergea siempre, sin Merge Gate. Se activa con `make ac-pm` o `make cc-pm`; sin marcador de modo es modo terminal. El board es solo GitHub Issues y el trabajo corre por carriles etiquetados.
+
 ## Plantilla
 Un formato fijo que da Roberto y que los agentes aplican sin improvisar (ADR 0002).
 
