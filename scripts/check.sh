@@ -176,6 +176,25 @@ for e in err: print("FALLA", e)
 print(f"ok   skills-lock, .agents/skills y fichas cuadran; {len(req)} skills requeridas visibles para agy y Cursor" if not err else "")
 sys.exit(1 if err else 0)
 PY
+# Tools por rol (pj-template#121): OS sin herramientas de subagentes; PM, WK y RV con la lista completa.
+"$PY" - "$T" <<'PY' || fallas=$((fallas+1))
+import pathlib, sys, yaml
+roles = yaml.safe_load((pathlib.Path(sys.argv[1]) / "plantillas/roles.yml").read_text())
+todas = roles["tools"]
+sub = {"invoke_subagent", "define_subagent", "manage_subagents", "run_workflow"}
+err = []
+for f in sorted(pathlib.Path(".agents/agents").glob("*.md")):
+    rol = f.name.split("-", 1)[0].lower()
+    tools = yaml.safe_load(f.read_text().split("---")[1]).get("tools") or []
+    if rol == "os":
+        if sub & set(tools): err.append(f"{f}: OS declara tools de subagentes {sorted(sub & set(tools))}")
+        if tools != [t for t in todas if t not in sub]: err.append(f"{f}: OS debe tener todas las tools menos las de subagentes")
+    elif tools != todas:
+        err.append(f"{f}: {rol.upper()} cambió su lista de tools frente a plantillas/roles.yml")
+for e in err: print("FALLA", e)
+print("ok   tools por rol: OS sin subagentes; PM, WK y RV con la lista completa" if not err else "")
+sys.exit(1 if err else 0)
+PY
 "$PY" "$T/scripts/humo.py" || fallas=$((fallas+1))
 for f in "$T"/scripts/*.sh "$T"/clone-repos.sh "$T"/plantillas/hijo/pj; do bash -n "$f" || mal "sintaxis $f"; done; ok "sintaxis bash"
 "$PY" -c 'import yaml,glob,os;[yaml.safe_load(open(f)) for f in glob.glob(".github/workflows/*.yml")+["family.yml","proyecto.yml"] if os.path.exists(f)]' && ok "YAML válido" || mal "YAML inválido"
