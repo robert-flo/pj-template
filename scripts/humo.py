@@ -140,6 +140,41 @@ os_regla = RAIZ / ".agents/reglas/os.md"
 if os_regla.exists() and re.search(r"cerr[áa]s tu workspace|herdr workspace close", os_regla.read_text()):
     err.append(".agents/reglas/os.md: el OS no cierra su workspace (lo cierra el PM Orquestador con pj-trio close)")
 
+# Modo handoff del PM Orquestador (#130): §Lo primero lee el marcador de modo, la sección «Modo handoff»
+# existe con el merge siempre con APRUEBO y la actualización del clon local tras cada merge, el despacho
+# local solo aparece para prohibirlo, y la regla de carriles trae prefijo y rango por origen.
+pm_regla = RAIZ / ".agents/reglas/pm.md"
+if pm_regla.exists():
+    txt = pm_regla.read_text()
+    primero = re.search(r"^## Lo primero.*?(?=^## )", txt, re.M | re.S)
+    sec = re.search(r"^## Modo handoff.*?(?=^## )", txt, re.M | re.S)
+    if not primero or ".pj/marker/mode" not in primero.group(0) or "[log: modo" not in primero.group(0):
+        err.append(".agents/reglas/pm.md: §Lo primero no lee .pj/marker/mode ni nombra el modo en el autochequeo")
+    if not sec:
+        err.append(".agents/reglas/pm.md: falta la sección «## Modo handoff»")
+    else:
+        s = sec.group(0)
+        for frag in ("make ac-pm", "make cc-pm", ".pj/marker/mode",
+                     "mergea **siempre**, sin aplicar el Merge Gate",
+                     "/z-home-repos/repos/<repo> switch", "git pull --ff-only",
+                     "no pisás nada", "lo avisás", "PENDIENTE", "nunca `--admin` ni `push --force`"):
+            if frag not in s:
+                err.append(f".agents/reglas/pm.md §Modo handoff: falta «{frag}»")
+        for line in s.splitlines():
+            if re.search(r"pj-trio|herdr|oneshot|dúo", line) and not re.search(r"no (lanzás|usás|cerrás|hay)|nunca", line):
+                err.append(f".agents/reglas/pm.md §Modo handoff: la línea manda a usar el despacho local: {line.strip()[:90]}")
+        for frag in ("Carril ", "ac-", "cc-", "bt-", "A–L", "M–U", "V–Z", "-carril-<LETRA>-<ROL>-<N>.md",
+                     "ac-carril-A-WK-128.md", "cc-carril-M-OS-134.md", "bt-carril-V-RV-100.md",
+                     "¿Comenzamos con el carril", "(A-L/M-U/V-Z)"):
+            if frag not in s:
+                err.append(f".agents/reglas/pm.md §Modo handoff: falta el carril «{frag}»")
+    ficha_pm = RAIZ / f".agents/agents/PM-{proy}.md"
+    if ficha_pm.exists() and "§Modo handoff" not in ficha_pm.read_text():
+        err.append(f"{ficha_pm.name}: no remite a pm.md §Modo handoff")
+    pm_mdc = RAIZ / f".cursor/rules/pm-{slug}.mdc"
+    if pm_mdc.exists() and "§Modo handoff" not in pm_mdc.read_text():
+        err.append(f"{pm_mdc.name}: no remite a pm.md §Modo handoff")
+
 for e in err: print("FALLA humo:", e)
 if err: sys.exit(1)
 print(f"ok   humo estático: PM/WK/RV/OS-{proy} encuentran reglas, skills y adaptadores de Cursor")
