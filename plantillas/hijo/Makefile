@@ -1,11 +1,11 @@
 # Atajos del meta-repo hijo: cada target llama a ./pj. Lo manda robert-flo/pj-template
 # (plantillas/hijo/Makefile); no lo edités en el hijo (./pj check lo compara).
-# Para actualizar antes de abrir un agente: make listo a-pm  /  make listo c-pm
+# Para actualizar antes de abrir un agente: make listo a-pm  /  make listo c-pm (o ac-pm / cc-pm)
 # Argumentos extra: make a-pm ARGS="--print hola"  /  make c-pm ARGS="…"
 .DEFAULT_GOAL := help
 # Binario de pj-trio para fleet/resume/watch; cambialo sin editar este archivo: make fleet PJ_TRIO=<ruta>
 PJ_TRIO ?= pj-trio
-.PHONY: help a-pm a-wk a-rv a-os c-pm c-wk c-rv c-os listo onboard sync check clean fleet resume watch
+.PHONY: help a-pm a-wk a-rv a-os ac-pm c-pm c-wk c-rv c-os cc-pm listo onboard sync check clean fleet resume watch
 
 help:
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {if (n++) printf "\n"; printf "%s\n", substr($$0, 5)} /^[a-z0-9-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
@@ -19,6 +19,8 @@ a-rv: ## Abre el RV en agy al instante (--solo, sin pull ni listo)
 	@./pj agy rv --solo $(ARGS)
 a-os: ## Abre el OS (oneshot) en agy al instante (--solo, sin pull ni listo)
 	@./pj agy os --solo $(ARGS)
+ac-pm: ## Abre el PM en agy en modo handoff (--solo; prompts para cloud agents, sin herdr)
+	@./pj agy pm --solo --handoff $(ARGS)
 
 ##@ Agentes — Cursor
 c-pm: ## Abre el PM en Cursor al instante (--solo, sin pull ni listo)
@@ -29,6 +31,8 @@ c-rv: ## Abre el RV en Cursor al instante (--solo, sin pull ni listo)
 	@./pj cursor rv --solo $(ARGS)
 c-os: ## Abre el OS (oneshot) en Cursor al instante (--solo, sin pull ni listo)
 	@./pj cursor os --solo $(ARGS)
+cc-pm: ## Abre el PM en Cursor en modo handoff (--solo; prompts para cloud agents, sin herdr)
+	@./pj cursor pm --solo --handoff $(ARGS)
 
 ##@ Home Repo
 listo: ## git pull + template + genera + hooks + enlaces de agy + clona + check

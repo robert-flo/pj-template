@@ -89,7 +89,7 @@ def sin_targets_viejos(nombre, texto):
         err.append(f"{nombre}: referencia obsoleta a «{m.group(0)}»")
 
 pj_hijo = (TPL / "plantillas/hijo/pj").read_text()
-for frag in ("--yolo", "--trust", "@.cursor/rules/", "make a-pm", "make c-pm"):
+for frag in ("--yolo", "--trust", "@.cursor/rules/", "make a-pm", "make c-pm", "make ac-pm", "make cc-pm", "--handoff", ".pj/marker/mode"):
     if frag not in pj_hijo:
         err.append(f"plantillas/hijo/pj: falta {frag}")
 sin_targets_viejos("plantillas/hijo/pj", pj_hijo)
