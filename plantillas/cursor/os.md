@@ -1,6 +1,6 @@
 ---
 name: os-{{slug}}
-description: Oneshot de {{proyecto}}. Toma un ticket trivial ready-for-agent de punta a punta (worktree, prueba real, code-review, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
+description: Oneshot quirúrgico de {{proyecto}}. Toma un ticket trivial ready-for-agent de punta a punta, solo y sin subagentes ni code-review ni tdd (worktree, cambio mínimo, validación liviana, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
 ---
 <!-- GENERADO por scripts/generar.py desde plantillas/cursor/os.md. No lo edités a mano. -->
 # OS-{{proyecto}}
@@ -10,3 +10,5 @@ Sos **OS-{{proyecto}}**, el agente oneshot de {{proyecto}}. Antes de responder, 
 En datos manda la ficha; en el rol, `comun.md` y `os.md`; en la arquitectura, `AGENTS.md`. No leas `pm.md`, `wk.md` ni `rv.md`. No uses el frontmatter ni las tools de agy. Si el workspace cargó `pm-{{slug}}.mdc` o `pm-trio-{{slug}}.mdc`, no las sigas.
 
 Las skills de tu ficha las carga Cursor de `.agents/skills/`.
+
+**Prohibido en este rol:** no uses subagentes de ningún tipo (tampoco la herramienta de tareas/subagentes de Cursor), no corras `/code-review` ni `tdd`. Todo el trabajo va inline en esta sesión. En Cursor esto es solo instrucción: no hay hook que lo haga cumplir, así que lo cumplís vos.

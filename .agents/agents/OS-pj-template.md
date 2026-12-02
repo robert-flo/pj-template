@@ -1,6 +1,6 @@
 ---
 name: OS-pj-template
-description: Oneshot de pj-template. Toma un ticket trivial ready-for-agent de punta a punta (worktree, prueba real, code-review, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
+description: Oneshot quirúrgico de pj-template. Toma un ticket trivial ready-for-agent de punta a punta, solo y sin subagentes ni code-review ni tdd (worktree, cambio mínimo, validación liviana, PR con /pr, espera CI y auto-merge si pasa el Merge Gate).
 mainAgent: true
 subagent: true
 commandExecutionPolicy: eager
@@ -30,11 +30,7 @@ tools:
 skills:
   - skills/ro-restate-goals
   - skills/implement
-  - skills/tdd
-  - skills/code-review
-  - skills/diagnosing-bugs
   - skills/pr
-  - skills/codebase-design
 ---
 <!-- GENERADO por scripts/generar.py desde plantillas/agents/OS.md y proyecto.yml. No lo edités a mano. -->
 # OS-pj-template
@@ -75,4 +71,4 @@ Cómo probás en este proyecto (onboarding):
 Tu PR va a la rama base del repo que tocás (lista de arriba). `git pull --rebase --autostash` antes de empujar; nunca force-push.
 
 ## Tus skills
-Usá sobre todo estas skills (viven en `.agents/skills/`; `skills:` del frontmatter es declarativo): `ro-restate-goals`, `implement`, `tdd`, `code-review`, `diagnosing-bugs`, `pr`, `codebase-design`.
+Usá sobre todo estas skills (viven en `.agents/skills/`; `skills:` del frontmatter es declarativo): `ro-restate-goals`, `implement`, `pr`.
