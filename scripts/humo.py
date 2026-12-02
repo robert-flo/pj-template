@@ -168,6 +168,14 @@ if pm_regla.exists():
                      "¿Comenzamos con el carril", "(A-L/M-U/V-Z)"):
             if frag not in s:
                 err.append(f".agents/reglas/pm.md §Modo handoff: falta el carril «{frag}»")
+    # Verificación de la Respuesta final y corrección (#132): la regla del PM verifica cada ítem de la
+    # Respuesta final contra GitHub antes de pasar al RV, clasifica los comentarios del RV y arma el
+    # prompt del FIX sobre la misma rama y el mismo PR.
+    for frag in ("no pasás al RV si algo no cierra", "- Veredicto:", "El sha del último commit",
+                 "CI verde", "Door:", "Blast Radius:", "Propuesta:", "bloqueante", "vale corregir",
+                 "ignorar", "fix de PR bloqueado", "la misma rama y el mismo PR"):
+        if frag not in txt:
+            err.append(f".agents/reglas/pm.md: falta «{frag}» de la verificación o la corrección")
     ficha_pm = RAIZ / f".agents/agents/PM-{proy}.md"
     if ficha_pm.exists() and "§Modo handoff" not in ficha_pm.read_text():
         err.append(f"{ficha_pm.name}: no remite a pm.md §Modo handoff")
