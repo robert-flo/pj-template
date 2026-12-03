@@ -13,7 +13,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "computedHash": "5967bbce30f8285a5d3ca050e699d51cb12d64eeeefb8cac34a9fd468b6be1c8"
+      "computedHash": "463fc3ea03372b17459f967417cd7aaa5426d311d8bac4a5cf57dd20e86975b3"
     },
     "claude-handoff": {
       "source": "robert-flo/skills",
@@ -27,7 +27,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "c5d1a9afb7af81ad0f74d82389659755bd0da0c986d661e1abade7271dd15e1c"
+      "computedHash": "1a821a2c31c2fce47aa59f1a13485648425605f8fb9e1b98b8d5dd8e1e7d30da"
     },
     "codebase-design": {
       "source": "robert-flo/skills",
@@ -48,7 +48,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "9ead6a6c1916d48f88f4f1f1ba19e323ae8037e8b70998d9fa01229f5fb84212"
+      "computedHash": "ac939306894892442858789f1a9629277df3922222b086e6928cd77271b0b039"
     },
     "grill-me": {
       "source": "robert-flo/skills",
@@ -83,7 +83,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "abe3eae840521c5463578da26f908bd2f1e97d30f752e3e8de5d79fc54dc71b9"
+      "computedHash": "e6cecb87ac5262001ad8965af5164c422d79e1a354f46c154666213006ccee25"
     },
     "implement-spec": {
       "source": "robert-flo/skills",
@@ -105,6 +105,13 @@
       "ref": "personal",
       "skillPath": "skills/in-progress/loop-me/SKILL.md",
       "computedHash": "c48ebccc9a85c331c19d19387ae2d3e1abad82fd5f67d42103ffdc313e7325bb"
+    },
+    "perfect-docs": {
+      "source": "robert-flo/skills",
+      "sourceType": "github",
+      "ref": "personal",
+      "skillPath": "skills/in-progress/perfect-docs/SKILL.md",
+      "computedHash": "98bf6fa5c29b015c2d63d6afc23ca8deeab2894dd8962775799d743c47228709"
     },
     "pr": {
       "source": "robert-flo/skills",
@@ -167,7 +174,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "computedHash": "1ed783f5cc51cc01439999ceeba712709ab2d023c8c5e6b8ad906e4a631b8217"
+      "computedHash": "4fdeac4b0ebb3510e25955659f3bdb804b4b5f252a816069ed1db61c3874899d"
     },
     "setup-ts-deep-modules": {
       "source": "robert-flo/skills",
@@ -216,7 +223,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "eaf6dfd5152a879c8a9cc799cf61079e5c8efe2ad3cc3517d3e9fae872b88fdb"
+      "computedHash": "0d0963c40791454d395afe7029e8a237f948ebd9cb3a18c95515aa650ef6bfac"
     },
     "triage": {
       "source": "robert-flo/skills",
