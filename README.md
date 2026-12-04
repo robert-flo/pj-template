@@ -43,11 +43,11 @@ Necesitás `python3` (con el módulo venv); PyYAML y jsonschema se instalan solo
 
 ## Modo handoff
 
-`make a-pm` y `make c-pm` abren el PM Orquestador en modo terminal: despacha y supervisa el trío en `herdr`. `make ac-pm` (agy) y `make cc-pm` (Cursor CLI) lo abren en modo handoff, pensado para trabajar los specs desde cloud agents:
+`make a-pm` y `make c-pm` abren el PM Orquestador en modo terminal: despacha y supervisa el trío en `herdr`. `make ac-pm` (agy) y `make cc-pm` (Cursor CLI), del grupo «Agentes — handoff» de `make help`, lo abren en modo handoff, pensado para trabajar los specs desde cloud agents:
 
 - No lanza `pj-trio`, ni dúo, trío u oneshot, ni `watch`, `resume` o `review`; solo arma el prompt del WK (spec entero) o del OS (trivial) desde `.agents/reglas/handoff/prompt-wk-cloud.md` y `prompt-os-cloud.md`, verifica la Respuesta final, pide el RV y evalúa sus comentarios.
 - Con `APRUEBO <sha>` sobre el head actual del PR, mergea siempre (el Merge Gate sigue vigente solo en modo terminal) y después actualiza el clon de lectura en `/z-home-repos/repos/<repo>` con `git pull --ff-only`, sin pisar un árbol sucio.
 - Trabaja en carriles paralelos, un WK u OS por carril y nunca dos del mismo spec: `ac-` usa las letras A–L y `cc-` M–U, con la etiqueta «Carril A - <nombre corto> (#N)».
-- El modo vive en un marcador efímero que se borra al cerrar la sesión, así que un `a-pm` o `c-pm` posterior vuelve al modo terminal. Para actualizar antes de abrir: `make listo ac-pm` o `make listo cc-pm`.
+- El modo vive en el marcador `.pj/marker/mode`: no se borra al cerrar la sesión, sino que se reescribe en cada apertura del PM (`a-pm`/`c-pm` escriben `terminal`, `ac-pm`/`cc-pm` escriben `handoff`), y `./pj clean` lo quita junto con el resto de `.pj/`. Así el handoff nunca se arrastra a un `a-pm` o `c-pm` posterior. Para actualizar antes de abrir: `make listo ac-pm` o `make listo cc-pm`.
 
 Detalle en [ADR 0028](docs/adr/0028-modo-handoff-del-orquestador.md) y en la sección «Modo handoff» de [`.agents/reglas/pm.md`](.agents/reglas/pm.md).
