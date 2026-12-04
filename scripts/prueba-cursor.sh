@@ -72,8 +72,8 @@ if any(p < 0 for p in pos) or pos != sorted(pos):
     print("FALLA make help: faltan secciones o están desordenadas:", secciones)
     sys.exit(1)
 esperados = [
-    "a-pm", "a-wk", "a-rv", "a-os",
-    "c-pm", "c-wk", "c-rv", "c-os",
+    "a-pm", "a-wk", "a-rv", "a-os", "ac-pm",
+    "c-pm", "c-wk", "c-rv", "c-os", "cc-pm",
     "listo", "onboard", "sync", "check", "clean",
     "fleet", "resume", "watch",
 ]
@@ -84,7 +84,7 @@ if encontrados != esperados:
 if "Igual" in txt or "igual" in txt:
     print("FALLA make help: descripción con referencia cruzada ('Igual')")
     sys.exit(1)
-print("ok   make help: 4 secciones, 16 targets y descripciones autocontenidas")
+print("ok   make help: 4 secciones, 18 targets y descripciones autocontenidas")
 PY
 for r in pm wk rv os; do
   PATH="$tmp/bin:$base" make -n "c-$r" ARGS="--demo" | grep -qx "./pj cursor $r --solo --demo" \
@@ -134,6 +134,23 @@ corre "$tmp/bin" ./pj cursor rv && grep -qx "exec cursor-agent --yolo --trust --
   && ok "./pj cursor rv: prompt @.cursor/rules/rv-demo.mdc" || { mal "./pj cursor rv"; cat "$log"; }
 corre "$tmp/bin" ./pj cursor os --print hola && grep -qx "exec cursor-agent --yolo --trust --workspace $h --print hola @.cursor/rules/os-demo.mdc" "$log" \
   && ok "./pj cursor os args…: pasa args y prompt de OS" || { mal "./pj cursor os"; cat "$log" "$tmp/out"; }
+
+# 2b) Modo handoff (#129): make -n cc-pm, marcador efímero y línea de modo; --handoff solo vale para pm.
+PATH="$tmp/bin:$base" make -n cc-pm ARGS="--demo" | grep -qx "./pj cursor pm --solo --handoff --demo" \
+  && ok "make -n cc-pm → ./pj cursor pm --solo --handoff" || { mal "make -n cc-pm"; PATH="$tmp/bin:$base" make -n cc-pm ARGS="--demo"; }
+corre "$tmp/bin" make listo cc-pm && grep -qx "exec cursor-agent --yolo --trust --workspace $h @.cursor/rules/pm-demo.mdc" "$log" \
+  && grep -q "(modo handoff)" "$tmp/out" && [ "$(cat .pj/marker/mode)" = handoff ] \
+  && ok "make listo cc-pm: pull y ./pj listo primero, abre Cursor con marcador handoff" || { mal "make listo cc-pm"; cat "$log" "$tmp/out"; }
+corre "$tmp/bin" ./pj cursor pm --handoff --print hola && grep -qx "exec cursor-agent --yolo --trust --workspace $h --print hola @.cursor/rules/pm-demo.mdc" "$log" \
+  && grep -q "(modo handoff)" "$tmp/out" && [ "$(cat .pj/marker/mode)" = handoff ] \
+  && ok "./pj cursor pm --handoff: la misma regla que pm, sin pasarle la bandera, y deja el marcador en handoff" || { mal "./pj cursor pm --handoff"; cat "$log" "$tmp/out"; }
+corre "$tmp/bin" ./pj cursor pm --solo && [ "$(cat .pj/marker/mode)" = terminal ] && ! grep -q "(modo handoff)" "$tmp/out" \
+  && ok "un c-pm posterior deja el marcador en terminal (el modo no se arrastra)" || { mal "marcador terminal tras c-pm"; cat "$log" "$tmp/out"; }
+for r in wk rv os; do
+  if corre "$tmp/bin" ./pj cursor "$r" --handoff; then mal "--handoff con $r abrió el agente"
+  else grep -q "solo vale para el rol pm" "$tmp/out" && ! grep -q '^exec' "$log" && [ "$(cat .pj/marker/mode)" = terminal ] \
+    && ok "--handoff con $r: error claro, sin abrir nada y sin tocar el marcador" || { mal "--handoff con $r"; cat "$log" "$tmp/out"; }; fi
+done
 
 # 3) Atajos por defecto c-*: no corren pull ni listo.
 echo "cambio remoto pendiente" >> "$tmp/otro/README.md" && git -C "$tmp/otro" add -A && git -C "$tmp/otro" commit -qm "remoto pendiente" && git -C "$tmp/otro" push -q 2>/dev/null

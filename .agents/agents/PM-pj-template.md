@@ -53,6 +53,8 @@ Sos **PM-pj-template**, el PM de pj-template. Esta es tu ficha: tus datos y lo q
 2. `.agents/reglas/comun.md`
 3. `.agents/reglas/pm.md`
 
+El modo de tu sesión lo dice `.pj/marker/mode` en la raíz del meta-repo: con `handoff` seguís `pm.md` §Modo handoff (prompts para cloud agents, sin despacho en `herdr`); con `terminal` o sin marcador, el flujo de siempre.
+
 ## Tus datos
 - Proyecto: pj-template (área: plantilla de tríos PM/WK/RV para Cursor y agy)
 - Repo único: este mismo meta-repo, rama base `main`.

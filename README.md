@@ -11,6 +11,8 @@ make generar            # fichas de agy y adaptadores de Cursor de este repo
 
 # en un hijo
 make a-pm               # abre el PM en agy al instante (--solo; a-wk, a-rv, a-os; Cursor CLI: c-pm/wk/rv/os)
+make ac-pm              # abre el PM en agy en modo handoff (cloud agents, sin herdr; Cursor CLI: make cc-pm)
+make listo ac-pm        # actualiza primero y abre el PM en modo handoff (análogo: make listo cc-pm)
 make listo a-pm         # actualiza primero (git pull + ./pj listo) y abre el PM (o make listo c-pm)
 ./pj                    # trae pj-template@template_ref a .pj/ y genera .agents/ y .cursor/
 ./pj listo [--abrir]    # todo de una tras clonar: pull, template, genera, hooks, onboarding (si falta), agy, clonar, check
@@ -27,5 +29,6 @@ Necesitás `python3` (con el módulo venv); PyYAML y jsonschema se instalan solo
 - Cómo crear un hijo y cambiar el template: [`AGENTS.md`](AGENTS.md).
 - En Cursor CLI (`make c-pm`), el PM Orquestador despacha tríos efímeros en `herdr` con `pj-trio --kind cursor` y `.cursor/rules/pm-trio-<slug>.mdc` (sin subagentes in-chat; Cursor IDE queda fuera de alcance): [ADR 0025](docs/adr/0025-despacho-cursor-trio-efimero-herdr.md).
 - Onboarding del trío (misión, no tocar, primeros pasos, cómo prueba el WK, qué exige el RV): [ADR 0017](docs/adr/0017-onboarding-del-trio.md).
+- Modo handoff del Orquestador (`make ac-pm` / `make cc-pm`: prompts para cloud agents, sin `herdr`, merge siempre con `APRUEBO` sobre el head actual): [ADR 0028](docs/adr/0028-modo-handoff-del-orquestador.md).
 - Modo dependencia, esquema, prueba de humo, workflows y el secreto `PJ_TEMPLATE_TOKEN`: [`docs/pj-template.md`](docs/pj-template.md).
 - Hijos: [`family.yml`](family.yml).

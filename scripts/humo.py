@@ -89,7 +89,7 @@ def sin_targets_viejos(nombre, texto):
         err.append(f"{nombre}: referencia obsoleta a «{m.group(0)}»")
 
 pj_hijo = (TPL / "plantillas/hijo/pj").read_text()
-for frag in ("--yolo", "--trust", "@.cursor/rules/", "make a-pm", "make c-pm"):
+for frag in ("--yolo", "--trust", "@.cursor/rules/", "make a-pm", "make c-pm", "make ac-pm", "make cc-pm", "--handoff", ".pj/marker/mode"):
     if frag not in pj_hijo:
         err.append(f"plantillas/hijo/pj: falta {frag}")
 sin_targets_viejos("plantillas/hijo/pj", pj_hijo)
@@ -139,6 +139,75 @@ for r, frags in CONTRATOS.items():
 os_regla = RAIZ / ".agents/reglas/os.md"
 if os_regla.exists() and re.search(r"cerr[áa]s tu workspace|herdr workspace close", os_regla.read_text()):
     err.append(".agents/reglas/os.md: el OS no cierra su workspace (lo cierra el PM Orquestador con pj-trio close)")
+
+# Modo handoff del PM Orquestador (#130): §Lo primero lee el marcador de modo, la sección «Modo handoff»
+# existe con el merge siempre con APRUEBO y la actualización del clon local tras cada merge, el despacho
+# local solo aparece para prohibirlo, y la regla de carriles trae prefijo y rango por origen.
+pm_regla = RAIZ / ".agents/reglas/pm.md"
+if pm_regla.exists():
+    txt = pm_regla.read_text()
+    primero = re.search(r"^## Lo primero.*?(?=^## )", txt, re.M | re.S)
+    sec = re.search(r"^## Modo handoff.*?(?=^## )", txt, re.M | re.S)
+    if not primero or ".pj/marker/mode" not in primero.group(0) or "[log: modo" not in primero.group(0):
+        err.append(".agents/reglas/pm.md: §Lo primero no lee .pj/marker/mode ni nombra el modo en el autochequeo")
+    if not sec:
+        err.append(".agents/reglas/pm.md: falta la sección «## Modo handoff»")
+    else:
+        s = sec.group(0)
+        for frag in ("make ac-pm", "make cc-pm", ".pj/marker/mode",
+                     "mergea **siempre**, sin aplicar el Merge Gate",
+                     "/z-home-repos/repos/<repo> switch", "git pull --ff-only",
+                     "no pisás nada", "lo avisás", "PENDIENTE", "nunca `--admin` ni `push --force`"):
+            if frag not in s:
+                err.append(f".agents/reglas/pm.md §Modo handoff: falta «{frag}»")
+        for line in s.splitlines():
+            if re.search(r"pj-trio|herdr|oneshot|dúo", line) and not re.search(r"no (lanzás|usás|cerrás|hay)|nunca", line):
+                err.append(f".agents/reglas/pm.md §Modo handoff: la línea manda a usar el despacho local: {line.strip()[:90]}")
+        for frag in ("Carril ", "ac-", "cc-", "bt-", "A–L", "M–U", "V–Z", "-carril-<LETRA>-<ROL>-<N>.md",
+                     "ac-carril-A-WK-128.md", "cc-carril-M-OS-134.md", "bt-carril-V-RV-100.md",
+                     "¿Comenzamos con el carril", "(A-L/M-U/V-Z)"):
+            if frag not in s:
+                err.append(f".agents/reglas/pm.md §Modo handoff: falta el carril «{frag}»")
+    # Verificación de la Respuesta final y corrección (#132): la regla del PM verifica cada ítem de la
+    # Respuesta final contra GitHub antes de pasar al RV, clasifica los comentarios del RV y arma el
+    # prompt del FIX sobre la misma rama y el mismo PR.
+    for frag in ("no pasás al RV si algo no cierra", "- Veredicto:", "El sha del último commit",
+                 "CI verde", "Door:", "Blast Radius:", "Propuesta:", "bloqueante", "vale corregir",
+                 "ignorar", "fix de PR bloqueado", "la misma rama y el mismo PR"):
+        if frag not in txt:
+            err.append(f".agents/reglas/pm.md: falta «{frag}» de la verificación o la corrección")
+    ficha_pm = RAIZ / f".agents/agents/PM-{proy}.md"
+    if ficha_pm.exists() and "§Modo handoff" not in ficha_pm.read_text():
+        err.append(f"{ficha_pm.name}: no remite a pm.md §Modo handoff")
+    pm_mdc = RAIZ / f".cursor/rules/pm-{slug}.mdc"
+    if pm_mdc.exists() and "§Modo handoff" not in pm_mdc.read_text():
+        err.append(f"{pm_mdc.name}: no remite a pm.md §Modo handoff")
+
+# Templates de handoff (#131): llegan al hijo con las reglas, empiezan con {{CARRIL}}, comparten la
+# forma de la Respuesta final y el hueco del RV queda reservado (sin variantes ni template extra).
+handoff_dir = RAIZ / ".agents/reglas/handoff"
+if handoff_dir.exists():
+    for nombre, frags in (
+        ("prompt-wk-cloud.md", ("todos sus sub-issues", "rama del spec", "Closes de cada sub-issue")),
+        ("prompt-os-cloud.md", ("issue/{{N}}-{{SLUG}}", "Es un cambio quirúrgico", "Closes #{{N}}")),
+    ):
+        f = handoff_dir / nombre
+        if not f.exists():
+            err.append(f"falta .agents/reglas/handoff/{nombre}")
+            continue
+        t2 = f.read_text()
+        if not t2.startswith("{{CARRIL}}"):
+            err.append(f".agents/reglas/handoff/{nombre}: no empieza con la primera línea {{CARRIL}}")
+        for frag in ("Veredicto: ", "PR: <link>", "RESULTADO", "HALLAZGOS", "Hallazgo: ", "Pendiente: ",
+                     "Propuesta: ", "25asab015@ujmd.edu.sv", "sin firma ni pie de agente",
+                     "https://raw.githubusercontent.com/robert-flo/assets/main") + frags:
+            if frag not in t2:
+                err.append(f".agents/reglas/handoff/{nombre}: falta «{frag}»")
+        if re.search(r"Grok ?Bot|fleet", t2):
+            err.append(f".agents/reglas/handoff/{nombre}: referencia al bot de Grok o a la flota de bots")
+    extra = [x.name for x in handoff_dir.iterdir() if x.is_file() and x.name not in ("prompt-wk-cloud.md", "prompt-os-cloud.md")]
+    if extra:
+        err.append(f".agents/reglas/handoff: archivos fuera de la lista (sin variantes, sin el template del RV): {extra}")
 
 for e in err: print("FALLA humo:", e)
 if err: sys.exit(1)

@@ -17,7 +17,7 @@ Decisiones vigentes de los tríos PM/WK/RV, para cualquier plataforma (Cursor y 
 | [0011](0011-trabajo-sobre-la-maquina.md) | El trío también opera la máquina donde corre (el merge del flujo de código, reemplazado por 0014) | fleet 0022 |
 | [0012](0012-forks-personal-y-upstream.md) | En cada fork: `personal` y espejo `upstream` | fleet 0024 |
 | [0013](0013-etiqueta-spec.md) | Etiqueta `spec` y etiquetas sincronizadas | — |
-| [0014](0014-el-pm-mergea-tras-apruebo.md) | El PM mergea tras el `APRUEBO <sha>` del RV (reemplaza el APRUEBO de 0009; el merge del PR final de 0006; el merge del flujo de código de 0011) | — |
+| [0014](0014-el-pm-mergea-tras-apruebo.md) | El PM mergea tras el `APRUEBO <sha>` del RV (reemplaza el APRUEBO de 0009; el merge del PR final de 0006; el merge del flujo de código de 0011; enmendado por 0028: en handoff, merge siempre con APRUEBO) | — |
 | [0015](0015-herramientas-propias-estilo-git-setup.md) | Las herramientas propias siguen el diseño de git-setup | — |
 | [0016](0016-el-trio-en-herdr-vive-en-ravn-trio.md) | El trío en herdr vive en robert-flo/ravn-trio; las reglas y los ADR de acá mandan si choca | — |
 | [0017](0017-onboarding-del-trio.md) | El onboarding del trío: `onboarding.yml`, autochequeo de logs y `./pj clean` | — |
@@ -28,10 +28,12 @@ Decisiones vigentes de los tríos PM/WK/RV, para cualquier plataforma (Cursor y 
 | [0021](0021-flujo-herdr-y-politica-merge-danger.md) | Flujo herdr (pj-trio, fleet, watch, --oneshot) y política de Merge Danger | — |
 | [0022](0022-make-cursor-pm.md) | `./pj cursor` espejo de agy con `cursor-agent --yolo --trust` (enmendado por 0024 y 0025) | HR-CLAVIS#71 |
 | [0023](0023-despacho-cursor-cuando-pm-en-cursor.md) | PM en Cursor → WK/RV/OS como subagentes Cursor por defecto (superado por 0025) | HR-CLAVIS#71 |
-| [0024](0024-convencion-simetrica-a-c-y-listo.md) | Convención simétrica `a-*` / `c-*` en `--solo` y composición `make listo <target>` (enmienda 0020 y 0022) | pj-template#81 |
-| [0025](0025-despacho-cursor-trio-efimero-herdr.md) | Despacho del orquestador Cursor CLI vía trío efímero en `herdr` (`pj-trio --kind cursor`, `pm-trio-<slug>.mdc`, sin `.cursor/agents/*`; supera 0023 y enmienda 0022) | HR-CLAVIS#85 |
+| [0024](0024-convencion-simetrica-a-c-y-listo.md) | Convención simétrica `a-*` / `c-*` en `--solo` y composición `make listo <target>` (enmienda 0020 y 0022; enmendado por 0028: `ac-pm` / `cc-pm`) | pj-template#81 |
+| [0025](0025-despacho-cursor-trio-efimero-herdr.md) | Despacho del orquestador Cursor CLI vía trío efímero en `herdr` (`pj-trio --kind cursor`, `pm-trio-<slug>.mdc`, sin `.cursor/agents/*`; supera 0023 y enmienda 0022; enmendado por 0028: `herdr` solo en modo terminal) | HR-CLAVIS#85 |
 | [0026](0026-worktrees-del-home-repo.md) | En un Home Repo el bare y los worktrees son `.bares/<repo>.git` y `repos/<repo>/` (reemplazado por 0027) | HR-CLAVIS#141 |
 | [0027](0027-topologia-centralizada-ravn-wt.md) | Topología centralizada única de bares y worktrees en `/z-home-repos` con `ravn-wt` (reemplaza 0019 y 0026) | HR-CLAVIS#239, pj-template#104 |
+
+| [0028](0028-modo-handoff-del-orquestador.md) | Modo handoff del PM Orquestador: prompts para cloud agents (prefijos `ac-` A–L, `cc-` M–U, `bt-` V–Z), sin `herdr`, merge siempre con `APRUEBO <sha>` sobre el head actual, carriles con etiqueta fija (enmienda 0014, 0024 y 0025) | pj-template#128 |
 
 Las decisiones propias de antigravity-fleet (archivado) siguen en `docs/adr-antigravity/`.
 

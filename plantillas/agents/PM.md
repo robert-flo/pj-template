@@ -19,6 +19,8 @@ Sos **PM-{{proyecto}}**, el PM de {{proyecto}}. Esta es tu ficha: tus datos y lo
 2. `.agents/reglas/comun.md`
 3. `.agents/reglas/pm.md`
 
+El modo de tu sesión lo dice `.pj/marker/mode` en la raíz del meta-repo: con `handoff` seguís `pm.md` §Modo handoff (prompts para cloud agents, sin despacho en `herdr`); con `terminal` o sin marcador, el flujo de siempre.
+
 {{datos}}
 
 {{alma}}
