@@ -13,6 +13,8 @@ make help               # todos los targets, agrupados
 
 # en un hijo
 make a-pm               # abre el PM en agy al instante (--solo; a-wk, a-rv, a-os; Cursor CLI: c-pm/wk/rv/os)
+make ac-pm              # abre el PM en agy en modo handoff (cloud agents, sin herdr; Cursor CLI: make cc-pm)
+make listo ac-pm        # actualiza primero y abre el PM en modo handoff (análogo: make listo cc-pm)
 make listo a-pm         # actualiza primero (git pull + ./pj listo) y abre el PM (o make listo c-pm)
 make sync               # sube template_ref al último main de pj-template y corre ./pj check
 make fleet | resume | watch  # estado de la flota pj-trio, relevo de un agente caído o sin cuota, alertas de .trio
@@ -34,5 +36,6 @@ Necesitás `python3` (con el módulo venv); PyYAML y jsonschema se instalan solo
 - El OS trabaja como oneshot quirúrgico: un cambio chico por sesión, sin subagentes, code-review ni tdd.
 - Onboarding del trío (misión, no tocar, primeros pasos, cómo prueba el WK, qué exige el RV): [ADR 0017](docs/adr/0017-onboarding-del-trio.md).
 - Cargar `PJ_TEMPLATE_TOKEN` y los secretos de empaquetado de Arch (incluida una `GPG_PASSPHRASE` vacía): [runbook](docs/runbook-secrets-empaquetado-arch.md).
+- Modo handoff del Orquestador (`make ac-pm` / `make cc-pm`: prompts para cloud agents, sin `herdr`, merge siempre con `APRUEBO` sobre el head actual): [ADR 0028](docs/adr/0028-modo-handoff-del-orquestador.md).
 - Modo dependencia, esquema, prueba de humo, workflows y el secreto `PJ_TEMPLATE_TOKEN`: [`docs/pj-template.md`](docs/pj-template.md).
 - Hijos: [`family.yml`](family.yml).

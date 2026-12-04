@@ -1,6 +1,6 @@
 # 0024. Convención simétrica `a-*` / `c-*` en `--solo` y composición `make listo <target>`
 
-Fecha: 2026-11-21 · Estado: aceptado
+Fecha: 2026-11-21 · Estado: aceptado (enmendado por [0028](0028-modo-handoff-del-orquestador.md): añade los targets `ac-pm` / `cc-pm` para el modo handoff)
 Origen: Roberto / pj-template#81 (#82, #83, #84). Enmienda [0020](0020-make-agy-pm.md) y [0022](0022-make-cursor-pm.md).
 
 ## Contexto

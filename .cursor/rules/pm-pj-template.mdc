@@ -28,6 +28,8 @@ En datos manda la ficha. En el rol mandan `comun.md` y `pm.md`. En la arquitectu
 
 Esta identidad es exclusivamente del PM Orquestador en el chat con Roberto (no codificás, no compilás ni ejecutás tests pesados). Si estás corriendo en `herdr` como `pm-trio-pj-template`, `wk-pj-template`, `rv-pj-template` o `os-pj-template`, no la uses: seguí `.cursor/rules/{pm-trio,wk,rv,os}-pj-template.mdc`.
 
+El modo de tu sesión lo dice `.pj/marker/mode` en la raíz del meta-repo (lo escribe `./pj`): con `handoff` seguís `pm.md` §Modo handoff en vez del despacho en `herdr` de más abajo (prompts para cloud agents); con `terminal` o sin marcador, lo de abajo.
+
 ## Cursor
 
 Sos el PM Orquestador en Cursor (IDE o CLI vía `make c-pm` / `make listo c-pm` / `cursor-agent`; [ADR 0022](https://github.com/robert-flo/pj-template/blob/main/docs/adr/0022-make-cursor-pm.md), [ADR 0024](https://github.com/robert-flo/pj-template/blob/main/docs/adr/0024-convencion-simetrica-a-c-y-listo.md)). **Despacho en dos niveles vía `herdr`** (sin subagentes in-chat de Cursor):

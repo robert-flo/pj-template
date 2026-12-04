@@ -120,6 +120,23 @@ corre "$tmp/bin" make listo a-pm && grep -q "cambio remoto pendiente" README.md 
 corre "$tmp/bin" ./pj agy --print x && grep -qx "exec agy --dangerously-skip-permissions --agent PM-demo --print x · pull=si · ficha=si" "$log" \
   && ok "./pj agy sin rol: PM por defecto y pasa los argumentos" || { mal "./pj agy sin rol"; cat "$log"; }
 
+# 3d) Modo handoff (#129): make -n ac-pm, marcador efímero y línea de modo; --handoff solo vale para pm.
+PATH="$tmp/bin:$base" make -n ac-pm ARGS="--demo" | grep -qx "./pj agy pm --solo --handoff --demo" \
+  && ok "make -n ac-pm → ./pj agy pm --solo --handoff" || { mal "make -n ac-pm"; PATH="$tmp/bin:$base" make -n ac-pm ARGS="--demo"; }
+corre "$tmp/bin" make listo ac-pm && grep -qx "exec agy --dangerously-skip-permissions --agent PM-demo · pull=si · ficha=si" "$log" \
+  && grep -q "(modo handoff)" "$tmp/out" && [ "$(cat .pj/marker/mode)" = handoff ] \
+  && ok "make listo ac-pm: pull y ./pj listo primero, abre PM-demo con marcador handoff" || { mal "make listo ac-pm"; cat "$log" "$tmp/out"; }
+corre "$tmp/bin" ./pj agy pm --handoff --print hola && grep -qx "exec agy --dangerously-skip-permissions --agent PM-demo --print hola · pull=si · ficha=si" "$log" \
+  && grep -q "(modo handoff)" "$tmp/out" && [ "$(cat .pj/marker/mode)" = handoff ] \
+  && ok "./pj agy pm --handoff: abre el mismo agente que pm, sin pasarle la bandera, y deja el marcador en handoff" || { mal "./pj agy pm --handoff"; cat "$log" "$tmp/out"; }
+corre "$tmp/bin" ./pj agy pm --solo && [ "$(cat .pj/marker/mode)" = terminal ] && ! grep -q "(modo handoff)" "$tmp/out" \
+  && ok "un a-pm posterior deja el marcador en terminal (el modo no se arrastra)" || { mal "marcador terminal tras a-pm"; cat "$log" "$tmp/out"; }
+for r in wk rv os; do
+  if corre "$tmp/bin" ./pj agy "$r" --handoff; then mal "--handoff con $r abrió el agente"
+  else grep -q "solo vale para el rol pm" "$tmp/out" && ! grep -q '^exec' "$log" && [ "$(cat .pj/marker/mode)" = terminal ] \
+    && ok "--handoff con $r: error claro, sin abrir nada y sin tocar el marcador" || { mal "--handoff con $r"; cat "$log" "$tmp/out"; }; fi
+done
+
 # 4) Sin mise: el agy del PATH; sin ninguno: error claro, sale con 127.
 corre "$tmp/bin-agy" ./pj agy wk && grep -qx "agy-suelto --dangerously-skip-permissions --agent WK-demo" "$log" && grep -q "no hay mise" "$tmp/out" \
   && ok "sin mise: usa el agy del PATH y avisa" || { mal "sin mise"; cat "$log" "$tmp/out"; }

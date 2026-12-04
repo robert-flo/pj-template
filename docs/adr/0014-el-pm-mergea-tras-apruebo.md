@@ -1,6 +1,6 @@
 # 0014. El PM mergea tras el APRUEBO del RV
 
-Fecha: 2026-10-26 · Estado: aceptado
+Fecha: 2026-10-26 · Estado: aceptado (enmendado por [0028](0028-modo-handoff-del-orquestador.md): en modo handoff, con `APRUEBO <sha>` sobre el head actual el Orquestador mergea siempre, sin Merge Gate)
 Reemplaza: el punto **APRUEBO** de [0009](0009-rv-en-el-pr-final.md); el merge del PR final de [0006](0006-rama-del-spec-y-modelo-de-terminado.md); el merge del flujo de código de [0011](0011-trabajo-sobre-la-maquina.md)
 
 ## Contexto

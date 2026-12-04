@@ -20,19 +20,23 @@
 #                   pj y los enlaces de agy de este proyecto. No toca los clones (viven en /z-home-repos).
 #                   --onboarding además deja onboarding.yml y `repos:` sin hacer (se niega si tienen
 #                   cambios sin commitear). Idempotente.
-#   ./pj agy [pm|wk|rv|os] [--solo] [args…]  ./pj listo y después abre ese agente (pm por defecto) con
+#   ./pj agy [pm|wk|rv|os] [--solo] [--handoff] [args…]  ./pj listo y después abre ese agente (pm por defecto) con
 #                   mise, igual que el wrapper agy de la workstation: MISE_MINIMUM_RELEASE_AGE=0,
 #                   `mise use -g antigravity-cli` y `mise x antigravity-cli -- agy
 #                   --dangerously-skip-permissions --agent <ROL>-<proyecto> args…`. Sin mise, el agy del
 #                   PATH. Si ./pj listo falla, no abre nada. Con --solo (o --sin-listo) salta pull y listo
-#                   para arrancar al instante. Atajos: make a-pm, make a-wk, make a-rv, make a-os (--solo)
+#                   para arrancar al instante. --handoff solo vale con pm: deja el modo en el marcador
+#                   efímero .pj/marker/mode (`handoff` con la bandera, `terminal` sin ella: nunca se
+#                   arrastra de una sesión a otra), imprime «(modo handoff)» y no le pasa la bandera al
+#                   agente. Atajos: make a-pm, make a-wk, make a-rv, make a-os, make ac-pm (--solo)
 #                   y make listo a-pm (actualiza antes).
-#   ./pj cursor [pm|wk|rv|os] [--solo] [args…]  espejo de ./pj agy para Cursor CLI: ./pj listo (salvo
+#   ./pj cursor [pm|wk|rv|os] [--solo] [--handoff] [args…]  espejo de ./pj agy para Cursor CLI: ./pj listo (salvo
 #                   --solo) y mise (`cursor-agent`): MISE_MINIMUM_RELEASE_AGE=0, `mise use -g
 #                   cursor-agent` y `mise x cursor-agent -- cursor-agent --yolo --trust --workspace
 #                   <raiz> args… @.cursor/rules/<rol>-<slug>.mdc` (pm, wk, rv y os). Sin mise, el
 #                   cursor-agent del PATH. Sin ninguno, exit 127. Atajos: make c-pm, make c-wk,
-#                   make c-rv, make c-os (--solo) y make listo c-pm (actualiza antes).
+#                   make c-rv, make c-os, make cc-pm (--solo) y make listo c-pm (actualiza antes).
+#                   --handoff es espejo de ./pj agy: solo pm, marcador en .pj/marker/mode.
 #   ./pj enlazar    solo enlaza las fichas en ~/.gemini/config/agents (./pj listo ya lo hace).
 #   ./pj clonar [--dry-run|-n]  clona los repos de proyecto.yml (con --dry-run / PJ_CLONAR_DRY_RUN=1 simula).
 #   ./pj <target>   corre un target del Makefile del template: check, humo, clonar, generar…
@@ -143,21 +147,32 @@ lanzar_agy(){ # $1 = ficha (PM-x, WK-x, RV-x o OS-x); el resto va a agy. Lo mism
   echo "pj: no encuentro mise ni agy. Instalá mise (sudo pacman -S mise) y volvé a correr ./pj agy" >&2; exit 127
 }
 if [ "${1:-}" = agy ]; then
-  shift; rol=pm
+  shift; rol=pm; handoff=0
   case "${1:-}" in pm|wk|rv|os|PM|WK|RV|OS) rol="${1,,}"; shift ;; esac
   solo=0
   args=()
   for a in "$@"; do
     case "$a" in
       --solo|--sin-listo) solo=1 ;;
+      --handoff) handoff=1 ;;
       *) args+=("$a") ;;
     esac
   done
+  if [ "$handoff" = 1 ] && [ "$rol" != pm ]; then
+    echo "pj: --handoff solo vale para el rol pm (rol: $rol)" >&2; exit 2
+  fi
   if [ "$solo" = 0 ]; then
     # Subproceso: el pull de listo puede traer otro ./pj o template_ref; el agente arranca sobre lo nuevo.
     "$raiz/pj" listo || { echo "pj: ./pj listo falló; no abro agy (arreglalo y volvé a correr ./pj agy)" >&2; exit 1; }
   fi
-  echo "pj: abriendo ${rol^^}-$proy"
+  modo=""
+  if [ "$rol" = pm ]; then
+    # Marcador efímero de modo: handoff solo si vino la bandera; nunca se arrastra de una sesión a otra.
+    mkdir -p .pj/marker
+    if [ "$handoff" = 1 ]; then printf 'handoff\n' > .pj/marker/mode; modo=" (modo handoff)"
+    else printf 'terminal\n' > .pj/marker/mode; fi
+  fi
+  echo "pj: abriendo ${rol^^}-$proy$modo"
   lanzar_agy "${rol^^}-$proy" "${args[@]}"
 fi
 lanzar_cursor(){ # $1 = rol (pm|pm-trio|wk|rv|os); el resto va a cursor-agent. Espejo de lanzar_agy (ADR 0022).
@@ -181,20 +196,31 @@ lanzar_cursor(){ # $1 = rol (pm|pm-trio|wk|rv|os); el resto va a cursor-agent. E
   exit 127
 }
 if [ "${1:-}" = cursor ]; then
-  shift; rol=pm
+  shift; rol=pm; handoff=0
   case "${1:-}" in pm|wk|rv|os|PM|WK|RV|OS) rol="${1,,}"; shift ;; esac
   solo=0
   args=()
   for a in "$@"; do
     case "$a" in
       --solo|--sin-listo) solo=1 ;;
+      --handoff) handoff=1 ;;
       *) args+=("$a") ;;
     esac
   done
+  if [ "$handoff" = 1 ] && [ "$rol" != pm ]; then
+    echo "pj: --handoff solo vale para el rol pm (rol: $rol)" >&2; exit 2
+  fi
   if [ "$solo" = 0 ]; then
     "$raiz/pj" listo || { echo "pj: ./pj listo falló; no abro cursor (arreglalo y volvé a correr ./pj cursor)" >&2; exit 1; }
   fi
-  echo "pj: abriendo Cursor ($rol) en $raiz"
+  modo=""
+  if [ "$rol" = pm ]; then
+    # Marcador efímero de modo, espejo de ./pj agy.
+    mkdir -p .pj/marker
+    if [ "$handoff" = 1 ]; then printf 'handoff\n' > .pj/marker/mode; modo=" (modo handoff)"
+    else printf 'terminal\n' > .pj/marker/mode; fi
+  fi
+  echo "pj: abriendo Cursor ($rol) en $raiz$modo"
   lanzar_cursor "$rol" "${args[@]}"
 fi
 if [ "${1:-}" = listo ] && [ -z "${PJ_LISTO_PULL:-}" ]; then

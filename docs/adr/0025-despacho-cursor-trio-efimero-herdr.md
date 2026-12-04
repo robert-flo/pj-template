@@ -1,6 +1,6 @@
 # 0025. Despacho del orquestador Cursor vía trío efímero en herdr
 
-Fecha: 2026-11-21 · Estado: aceptado
+Fecha: 2026-11-21 · Estado: aceptado (enmendado por [0028](0028-modo-handoff-del-orquestador.md): `herdr` queda como plataforma del modo terminal; en handoff el Orquestador no despacha en `herdr`)
 Origen: Roberto / HR-CLAVIS#85 (#90–#92). Supera [0023](0023-despacho-cursor-cuando-pm-en-cursor.md) y enmienda [0022](0022-make-cursor-pm.md).
 
 ## Contexto
