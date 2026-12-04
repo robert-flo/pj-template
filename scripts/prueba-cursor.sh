@@ -59,21 +59,22 @@ echo "traído por el pull" >> "$tmp/otro/README.md" && git -C "$tmp/otro" add -A
 
 corre(){ : > "$log"; PATH="$1:$base" bash -c "${*:2}" </dev/null >"$tmp/out" 2>&1; }
 
-# 0) make / make help: 4 secciones, 15 targets operativos, descripciones autocontenidas y sin targets viejos.
+# 0) make / make help: 5 secciones, 18 targets operativos, descripciones autocontenidas y sin targets viejos.
 ayuda_def="$(PATH="$tmp/bin:$base" make)"
 ayuda="$(PATH="$tmp/bin:$base" make help)"
 [ "$ayuda_def" = "$ayuda" ] && ok "make (default) == make help" || { mal "make != make help"; diff -u <(echo "$ayuda_def") <(echo "$ayuda") || true; }
 "$PY" - "$ayuda" <<'PY' || fallas=$((fallas+1))
 import re, sys
 txt = sys.argv[1]
-secciones = ["Agentes — agy", "Agentes — Cursor", "Home Repo", "Flota (pj-trio)"]
+secciones = ["Agentes — agy", "Agentes — Cursor", "Agentes — handoff", "Home Repo", "Flota (pj-trio)"]
 pos = [txt.find(s) for s in secciones]
 if any(p < 0 for p in pos) or pos != sorted(pos):
     print("FALLA make help: faltan secciones o están desordenadas:", secciones)
     sys.exit(1)
 esperados = [
-    "a-pm", "a-wk", "a-rv", "a-os", "ac-pm",
-    "c-pm", "c-wk", "c-rv", "c-os", "cc-pm",
+    "a-pm", "a-wk", "a-rv", "a-os",
+    "c-pm", "c-wk", "c-rv", "c-os",
+    "ac-pm", "cc-pm",
     "listo", "onboard", "sync", "check", "clean",
     "fleet", "resume", "watch",
 ]
@@ -84,11 +85,16 @@ if encontrados != esperados:
 if "Igual" in txt or "igual" in txt:
     print("FALLA make help: descripción con referencia cruzada ('Igual')")
     sys.exit(1)
-print("ok   make help: 4 secciones, 18 targets y descripciones autocontenidas")
+print("ok   make help: 5 secciones, 18 targets y descripciones autocontenidas")
 PY
 for r in pm wk rv os; do
   PATH="$tmp/bin:$base" make -n "c-$r" ARGS="--demo" | grep -qx "./pj cursor $r --solo --demo" \
     && ok "make -n c-$r → ./pj cursor $r --solo" || { mal "make -n c-$r"; PATH="$tmp/bin:$base" make -n "c-$r" ARGS="--demo"; }
+done
+for par in "ac-pm:agy" "cc-pm:cursor"; do
+  t="${par%%:*}"; m="${par#*:}"
+  PATH="$tmp/bin:$base" make -n "$t" ARGS="--demo" | grep -qx "./pj $m pm --solo --handoff --demo" \
+    && ok "make -n $t → ./pj $m pm --solo --handoff" || { mal "make -n $t"; PATH="$tmp/bin:$base" make -n "$t" ARGS="--demo"; }
 done
 for viejo in pm os cursor-pm cursor-wk cursor-rv cursor-os; do
   if PATH="$tmp/bin:$base" make -n "$viejo" >/dev/null 2>&1; then

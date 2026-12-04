@@ -19,8 +19,6 @@ a-rv: ## Abre el RV en agy al instante (--solo, sin pull ni listo)
 	@./pj agy rv --solo $(ARGS)
 a-os: ## Abre el OS (oneshot) en agy al instante (--solo, sin pull ni listo)
 	@./pj agy os --solo $(ARGS)
-ac-pm: ## Abre el PM en agy en modo handoff (--solo; prompts para cloud agents, sin herdr)
-	@./pj agy pm --solo --handoff $(ARGS)
 
 ##@ Agentes — Cursor
 c-pm: ## Abre el PM en Cursor al instante (--solo, sin pull ni listo)
@@ -31,7 +29,11 @@ c-rv: ## Abre el RV en Cursor al instante (--solo, sin pull ni listo)
 	@./pj cursor rv --solo $(ARGS)
 c-os: ## Abre el OS (oneshot) en Cursor al instante (--solo, sin pull ni listo)
 	@./pj cursor os --solo $(ARGS)
-cc-pm: ## Abre el PM en Cursor en modo handoff (--solo; prompts para cloud agents, sin herdr)
+
+##@ Agentes — handoff
+ac-pm: ## Abre el PM Orquestador en agy en modo handoff (prompts cloud para WK/OS/RV)
+	@./pj agy pm --solo --handoff $(ARGS)
+cc-pm: ## Abre el PM Orquestador en Cursor en modo handoff (prompts cloud para WK/OS/RV)
 	@./pj cursor pm --solo --handoff $(ARGS)
 
 ##@ Home Repo
