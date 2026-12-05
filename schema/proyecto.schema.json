@@ -112,10 +112,10 @@
     "extras": {
       "type": "array",
       "uniqueItems": true,
-      "description": "Archivos a mano propios del hijo, además de los 6 (por ejemplo un adaptador propio en .agents/, que se conserva intacto). ./pj check no los borra ni los revisa.",
+      "description": "Archivos a mano propios del hijo, además de los 6 (por ejemplo un adaptador propio en .agents/, que se conserva intacto). Admiten globs (*, ?, [..]) contra los archivos versionados: docs/**, *.code-workspace. ./pj check no los borra ni los revisa.",
       "items": {
         "type": "string",
-        "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$",
+        "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/*?\\[\\]-]+$",
         "not": {
           "enum": [
             "proyecto.yml",
