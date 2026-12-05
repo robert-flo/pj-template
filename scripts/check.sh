@@ -43,11 +43,17 @@ rm -rf "${tmp:?}"/* "$tmp"/.[!.]* 2>/dev/null || true
 
 if grep -rnE '\{\{|\}\}' --include='*.md' --include='*.mdc' .agents/agents .cursor .gitignore; then mal "quedan {{ }} en archivos generados"; else ok "sin {{ }} en lo generado"; fi
 # extras: archivos a mano propios del hijo (proyecto.yml), que el check conserva y no revisa.
-extras="$("$PY" -c 'import sys,yaml;[print(x) for x in (yaml.safe_load(open("proyecto.yml")) or {}).get("extras") or []]' 2>/dev/null || true)"
+# Pueden ser literales o globs (*, ?, [..]); extras.py los expande contra git ls-files.
+extras_raw="$("$PY" -c 'import sys,yaml;[print(x) for x in (yaml.safe_load(open("proyecto.yml")) or {}).get("extras") or []]' 2>/dev/null || true)"
+if ! extras="$("$PY" "$T/scripts/extras.py" proyecto.yml)"; then mal "extras: patrón inválido (ver arriba)"; extras=""; fi
 excl=(); while IFS= read -r x; do [ -n "$x" ] && excl+=(":!$x"); done <<< "$extras"
 # Las líneas de extras: en proyecto.yml nombran esos archivos y tampoco cuentan.
-sin_extras(){ local l x; while IFS= read -r l; do
-  for x in $extras; do [[ "$l" =~ ^proyecto\.yml:[0-9]+:[[:space:]]*-[[:space:]]*[\"\']?"$x"[\"\']?[[:space:]]*$ ]] && continue 2; done; echo "$l"; done; }
+sin_extras(){ local l v x; while IFS= read -r l; do
+  case "$l" in proyecto.yml:*)
+    v="${l#proyecto.yml:}"; v="${v#*:}"; v="${v#"${v%%[![:space:]]*}"}"
+    v="${v#-}"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%\"}"; v="${v#\"}"; v="${v%\'}"; v="${v#\'}"
+    for x in $extras_raw; do [ "$v" = "$x" ] && continue 2; done ;;
+  esac; echo "$l"; done; }
 refs="$(git grep -nIiE 'grok ?bot|robert-flo/fleet|fleet/bots' -- . ':!scripts/check.sh' ':!docs/adr-antigravity' "${excl[@]}" | sin_extras || true)"
 [ -n "$refs" ] && echo "$refs" && mal "hay referencias a Grok Bot o fleet" || ok "sin referencias a Grok Bot ni fleet"
 if [ -e .agents/grokbot.md ] && ! grep -qxF .agents/grokbot.md <<< "$extras"; then mal ".agents/grokbot.md no debe existir (salvo que esté en extras de proyecto.yml)"; fi
@@ -111,6 +117,8 @@ YML
   rechaza "onboarding hecho sin misión" "printf 'version: 1\nhecho: \"2026-01-01\"\nmision: \"\"\nno_tocar: []\nreglas_proyecto: []\nprimeros_pasos: [a]\nwk: {como_probar: [a]}\nrv: {exige: [a]}\n' > '$h/onboarding.yml'"
   rechaza "onboarding con clave desconocida" "printf 'version: 1\nhecho: \"\"\nmision: \"\"\nno_tocar: []\nreglas_proyecto: []\nprimeros_pasos: []\nwk: {como_probar: []}\nrv: {exige: []}\nalma: x\n' > '$h/onboarding.yml'"
   rm -f "$h/onboarding.yml"
+  # Extras: literales, globs y rechazos contra git ls-files.
+  bash "$T/scripts/prueba-extras.sh" || fallas=$((fallas+1))
   # Onboarding, ./pj onboard y ./pj clean de punta a punta en un hijo de prueba (sin red).
   bash "$T/scripts/prueba-onboarding.sh" || fallas=$((fallas+1))
   # ./pj agy y make a-* / make listo a-pm (ADR 0020) con mise y agy de mentira.
