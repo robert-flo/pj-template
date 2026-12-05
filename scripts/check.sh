@@ -53,8 +53,8 @@ refs="$(git grep -nIiE 'grok ?bot|robert-flo/fleet|fleet/bots' -- . ':!scripts/c
 if [ -e .agents/grokbot.md ] && ! grep -qxF .agents/grokbot.md <<< "$extras"; then mal ".agents/grokbot.md no debe existir (salvo que esté en extras de proyecto.yml)"; fi
 
 if [ "$DEP" = 1 ]; then
-  # El hijo versiona solo sus archivos a mano (más .trio/, los handoffs de pj-trio); todo lo demás viene de pj-template.
-  permitidos=$'.github/workflows/pj-template.yml\n.gitignore\nAGENTS.md\nMakefile\nREADME.md\nonboarding.yml\npj\nproyecto.yml'
+  # El hijo versiona solo sus archivos a mano (más .trio/, los handoffs de pj-trio y local.mk); todo lo demás viene de pj-template.
+  permitidos=$'.github/workflows/pj-template.yml\n.gitignore\nAGENTS.md\nMakefile\nREADME.md\nlocal.mk\nonboarding.yml\npj\nproyecto.yml'
   [ -n "$extras" ] && permitidos+=$'\n'"$extras"
   for x in $extras; do git ls-files --error-unmatch "$x" >/dev/null 2>&1 || mal "extras: $x no está versionado"; done
   extra="$({ git ls-files | grep -v '^\.trio/' || true; } | LC_ALL=C sort | LC_ALL=C comm -23 - <(echo "$permitidos" | LC_ALL=C sort))"
@@ -125,6 +125,12 @@ YML
     && [ "$(grep -cE '^[[:space:]]+@\$\(PJ_TRIO\) (fleet|resume|watch) \. \$\(ARGS\)$' "$mk")" -eq 3 ]; then
     ok "plantillas/hijo/Makefile: PJ_TRIO ?= pj-trio y @\$(PJ_TRIO) en fleet, resume y watch"
   else mal "plantillas/hijo/Makefile: falta PJ_TRIO ?= pj-trio, queda @pj-trio fijo o una ruta de máquina"; fi
+  if grep -qx -- '-include local.mk' "$mk" && grep -q 'make sync nunca lo pisa' "$mk"; then
+    ok "plantillas/hijo/Makefile: -include local.mk (propio del hijo, sync no lo pisa)"
+  else mal "plantillas/hijo/Makefile: falta -include local.mk o el comentario de que sync no lo pisa"; fi
+  if grep -F "permitidos=" "$T/scripts/check.sh" | grep -q 'local.mk'; then
+    ok "check admite local.mk versionado en el hijo (sin extras)"
+  else mal "scripts/check.sh: local.mk no está en la lista de archivos a mano del hijo"; fi
   # Glosario: RV cubre auditorías ad-hoc (también post-merge fuera de spec) y existe el término OS (#256).
   "$PY" - "$T/GLOSSARY.md" <<'PY' || fallas=$((fallas+1))
 import re, sys
