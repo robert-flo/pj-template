@@ -7,6 +7,8 @@ El hijo versiona solo **8 archivos**: `proyecto.yml`, `onboarding.yml` (el alma 
 
 **Extras.** Si un hijo necesita conservar archivos propios a mano (por ejemplo un adaptador propio en `.agents/` que se deja intacto, o un `.code-workspace`), los lista en `extras:` de `proyecto.yml`. `./pj check` los acepta versionados y no los revisa (tampoco en la búsqueda de referencias de otras plataformas); `./pj` no los genera ni los borra. Ninguno puede ser uno de los archivos de arriba ni salir del repo.
 
+**local.mk.** El `Makefile` del hijo termina con `-include local.mk`. Ese archivo es del hijo: no forma parte del molde, `make sync` no lo pisa y `./pj check` lo admite versionado sin listarlo en `extras:`. Los targets con comentario `## ` salen en `make help`, en el grupo «Locales (local.mk)».
+
 1. `./pj` lee `template_ref` (SHA completo de pj-template) de `proyecto.yml` y trae ese commit a `.pj/tpl` (ignorado por git; `git fetch --depth 1`, con `PJ_TEMPLATE_TOKEN` o `gh auth git-credential`).
 2. Corre `.pj/tpl/scripts/generar.py` con `PJ_RAIZ=<hijo>`: escribe las fichas y adaptadores **y copia** reglas, skills y la regla sin coautor de Cursor a `.agents/` y `.cursor/`.
 3. `./pj listo [--abrir] [--dry-run] [--no-clonar]` es el paso único tras un clone: `git pull --rebase --autostash`, trae el template, genera, `./pj hooks` (hooks `post-merge` y `post-checkout` que corren `./pj` tras cada pull o cambio de rama; no pisa hooks propios), `./pj onboard` si falta el onboarding y hay terminal (si no, imprime el comando), `agy`, `clonar`, `check`, e imprime `agy --agent PM-<proyecto>` (`--abrir` lo arranca). Con `--dry-run` (o `PJ_CLONAR_DRY_RUN=1`) simula `clonar` sin tocar git/gh; con `--no-clonar` (o `PJ_SIN_CLONAR=1`) lo salta. Si corrés `./pj listo` dentro de un worktree (`.git` como archivo) y no pasaste `PJ_CLONAR=1`, corre `clonar` automáticamente en `--dry-run` con aviso para no reclonar varios gigas.
@@ -23,7 +25,7 @@ El hijo versiona solo **8 archivos**: `proyecto.yml`, `onboarding.yml` (el alma 
 | Skills | `.agents/skills/` + `skills-lock.json` | CI de pj-template, desde `robert-flo/skills@personal` |
 | Skills y tools por rol | `plantillas/roles.yml` (+ `skills_extra` del hijo; `tools_excluir` resta tools a un rol) | pj-template / el hijo |
 | Esquema de `proyecto.yml` | `schema/proyecto.schema.json` | pj-template |
-| Archivos fijos del hijo | `plantillas/hijo/{pj,Makefile,pj-template.yml,gitignore}` (`Makefile`: atajos simétricos `a-*` / `c-*` y `make listo <target>` ([ADR 0024](adr/0024-convencion-simetrica-a-c-y-listo.md)), con `ac-pm` / `cc-pm` para el modo handoff ([ADR 0028](adr/0028-modo-handoff-del-orquestador.md))) | pj-template (el PR de sync los actualiza) |
+| Archivos fijos del hijo | `plantillas/hijo/{pj,Makefile,pj-template.yml,gitignore}` (`Makefile`: atajos simétricos `a-*` / `c-*` y `make listo <target>` ([ADR 0024](adr/0024-convencion-simetrica-a-c-y-listo.md)), con `ac-pm` / `cc-pm` para el modo handoff ([ADR 0028](adr/0028-modo-handoff-del-orquestador.md)); el hijo puede agregar targets propios en `local.mk`, que el sync no pisa) | pj-template (el PR de sync los actualiza; `local.mk` es del hijo) |
 | Fichas de agy | `.agents/agents/{PM,WK,RV}-<proyecto>.md` | `scripts/generar.py` |
 | Adaptadores de Cursor | `.cursor/rules/{pm,pm-trio,wk,rv,os}-<proyecto>.mdc` (`alwaysApply: false`, sin `description`) y `.cursor/rules/no-cursor-coauthor.mdc` | `scripts/generar.py` |
 | Datos del proyecto, con `template_ref` | `proyecto.yml` | vos, en el hijo (`template_ref` lo sube el PR de sync) |

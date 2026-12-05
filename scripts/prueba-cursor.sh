@@ -87,6 +87,22 @@ if "Igual" in txt or "igual" in txt:
     sys.exit(1)
 print("ok   make help: 5 secciones, 18 targets y descripciones autocontenidas")
 PY
+# local.mk: targets propios salen en make help (grupo Locales) y se pueden correr.
+# No se commitea: es una prueba sobre un archivo temporal.
+cat > local.mk <<'MK'
+hola: ## Saludo de prueba de local.mk
+	@echo hola-local
+MK
+ayuda_local="$(PATH="$tmp/bin:$base" make help)"
+printf '%s\n' "$ayuda_local" | grep -q 'Locales (local.mk)' \
+  && printf '%s\n' "$ayuda_local" | grep -E '^[[:space:]]+hola[[:space:]]+Saludo de prueba de local.mk$' \
+  && ok "make help lista el grupo Locales (local.mk) y el target hola" \
+  || { mal "make help no muestra local.mk"; printf '%s\n' "$ayuda_local"; }
+out_hola="$(PATH="$tmp/bin:$base" make --no-print-directory hola)"
+[ "$out_hola" = "hola-local" ] && ok "make hola corre el target de local.mk" || { mal "make hola"; printf '%s\n' "$out_hola"; }
+rm -f local.mk
+ayuda_otra="$(PATH="$tmp/bin:$base" make help)"
+[ "$ayuda_otra" = "$ayuda" ] && ok "sin local.mk, make help vuelve a las 5 secciones" || { mal "help cambió al borrar local.mk"; }
 for r in pm wk rv os; do
   PATH="$tmp/bin:$base" make -n "c-$r" ARGS="--demo" | grep -qx "./pj cursor $r --solo --demo" \
     && ok "make -n c-$r → ./pj cursor $r --solo" || { mal "make -n c-$r"; PATH="$tmp/bin:$base" make -n "c-$r" ARGS="--demo"; }

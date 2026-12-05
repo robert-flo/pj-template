@@ -1,5 +1,6 @@
 # Atajos del meta-repo hijo: cada target llama a ./pj. Lo manda robert-flo/pj-template
 # (plantillas/hijo/Makefile); no lo edités en el hijo (./pj check lo compara).
+# Targets propios del hijo: local.mk (no es parte del molde; make sync no lo pisa).
 # Para actualizar antes de abrir un agente: make listo a-pm  /  make listo c-pm (o ac-pm / cc-pm)
 # Argumentos extra: make a-pm ARGS="--print hola"  /  make c-pm ARGS="…"
 .DEFAULT_GOAL := help
@@ -8,7 +9,13 @@ PJ_TRIO ?= pj-trio
 .PHONY: help a-pm a-wk a-rv a-os ac-pm c-pm c-wk c-rv c-os cc-pm listo onboard sync check clean fleet resume watch
 
 help:
-	@awk 'BEGIN {FS = ":.*## "} /^##@/ {if (n++) printf "\n"; printf "%s\n", substr($$0, 5)} /^[a-z0-9-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
+	@awk 'BEGIN {FS = ":.*## "; first=ARGV[1]} \
+		FNR==1 && FILENAME != first {pending=1} \
+		FILENAME != first && pending && /^##@/ {pending=0} \
+		FILENAME != first && pending && /^[a-z0-9-]+:.*## / {if (n++) printf "\n"; printf "Locales (%s)\n", FILENAME; pending=0} \
+		/^##@/ {if (n++) printf "\n"; printf "%s\n", substr($$0, 5)} \
+		/^[a-z0-9-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' \
+		$(MAKEFILE_LIST)
 
 ##@ Agentes — agy
 a-pm: ## Abre el PM en agy al instante (--solo, sin pull ni listo)
@@ -55,3 +62,7 @@ resume: ## Releva agente caído/sin cuota (ARGS="<clave> --kind cursor")
 	@$(PJ_TRIO) resume . $(ARGS)
 watch: ## Observa .trio y alerta con notify-send (ARGS="--loop --ticket …")
 	@$(PJ_TRIO) watch . $(ARGS)
+
+# local.mk son los targets propios del repo. No forma parte del molde, así que
+# make sync nunca lo pisa; se commitea en el hijo.
+-include local.mk

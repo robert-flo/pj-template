@@ -17,6 +17,7 @@ make ac-pm              # abre el PM en agy en modo handoff (cloud agents, sin h
 make listo ac-pm        # actualiza primero y abre el PM en modo handoff (análogo: make listo cc-pm)
 make listo a-pm         # actualiza primero (git pull + ./pj listo) y abre el PM (o make listo c-pm)
 make sync               # sube template_ref al último main de pj-template y corre ./pj check
+# targets propios: creá local.mk en el hijo (make sync no lo pisa; make help los lista)
 make fleet | resume | watch  # estado de la flota pj-trio, relevo de un agente caído o sin cuota, alertas de .trio
 ./pj                    # trae pj-template@template_ref a .pj/ y genera .agents/ y .cursor/
 ./pj listo [--abrir]    # todo de una tras clonar: pull, template, genera, hooks, onboarding (si falta), agy, clonar, check
@@ -39,6 +40,7 @@ Necesitás `python3` (con el módulo venv); PyYAML y jsonschema se instalan solo
 - Cargar `PJ_TEMPLATE_TOKEN` y los secretos de empaquetado de Arch (incluida una `GPG_PASSPHRASE` vacía): [runbook](docs/runbook-secrets-empaquetado-arch.md).
 - Modo handoff del Orquestador (`make ac-pm` / `make cc-pm`: prompts para cloud agents, sin `herdr`, merge siempre con `APRUEBO` sobre el head actual): [ADR 0028](docs/adr/0028-modo-handoff-del-orquestador.md).
 - Modo dependencia, esquema, prueba de humo, workflows y el secreto `PJ_TEMPLATE_TOKEN`: [`docs/pj-template.md`](docs/pj-template.md).
+- Targets propios de un hijo: `local.mk` en la raíz (no forma parte del molde; `make sync` no lo pisa). `make help` los lista en el grupo «Locales (local.mk)».
 - Hijos: [`family.yml`](family.yml).
 
 ## Modo handoff
