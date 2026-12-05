@@ -304,6 +304,11 @@ instalar_hooks(){
   mkdir -p "$d"
   for h in post-merge post-checkout; do
     if [ -e "$d/$h" ] && ! grep -q '# pj-hook' "$d/$h"; then echo "pj: salto $h (ya hay un hook propio)" >&2; continue; fi
+    # Se borra antes de escribir: si el hook lo instaló otro usuario (repo compartido
+    # entre usuarios, p. ej. /z con setgid+ACL), `cat >` funciona por el grupo pero
+    # `chmod +x` falla porque solo el dueño puede cambiar permisos. Al recrearlo,
+    # queda del usuario que corre esto y el chmod sigue funcionando en cualquier máquina.
+    rm -f "$d/$h"
     cat > "$d/$h" <<'HOOK'
 #!/usr/bin/env bash
 # pj-hook: lo instala ./pj hooks. Regenera .pj/, .agents/ y .cursor/ después de cada pull o cambio de rama.
