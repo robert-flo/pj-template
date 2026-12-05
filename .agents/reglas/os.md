@@ -35,8 +35,8 @@ Sos el oneshot **quirúrgico**: trabajás todo inline en un solo agente. No invo
 ## Integración con `herdr` (`pj-trio --oneshot`)
 Si corrés lanzado por `pj-trio --oneshot` (tenés ruta de `trio-status` o `.trio/<clave>/status.json` en el arranque):
 - Al empezar, actualizás `status.json` a `en-curso` vía `trio-status`.
-- Al terminar con auto-merge exitoso, en este orden: actualizás `status.json` a `hecho` (con PR y merge SHA en `.trio/<clave>/os.md` si aplica), commiteás y pusheás `.trio/`, borrás el worktree y la rama local (`git branch -D`) y quedás en `idle`. **El workspace no lo cerrás**: el PM Orquestador verifica el merge en GitHub y lo cierra con `pj-trio close`; si lo cerrás vos, se cuelga su `herdr agent wait`.
-- Si la validación no pasa, falla el Merge Gate o encontrás un impedimento, actualizás `status.json` a `needs-roberto` explicando el bloqueo y dejás el workspace abierto para que Roberto lo inspeccione.
+- Al terminar con auto-merge exitoso, en este orden: actualizás `status.json` a `hecho` (con PR y merge SHA en `.trio/<clave>/os.md` si aplica), publicás el handoff con `pj-trio publish-handoff` (PR squash a la default; solo `.trio/<clave>/`; no hagas commit+push directo a la default — [ravn-trio#108](https://github.com/robert-flo/ravn-trio/issues/108)), borrás el worktree y la rama local (`git branch -D`) y quedás en `idle`. **El workspace no lo cerrás**: el PM Orquestador verifica el merge en GitHub y lo cierra con `pj-trio close` (que reintenta `publish-handoff` si la clave quedó dirty); si lo cerrás vos, se cuelga su `herdr agent wait`.
+- Si la validación no pasa, falla el Merge Gate o encontrás un impedimento, actualizás `status.json` a `needs-roberto` explicando el bloqueo, publicás el handoff con `pj-trio publish-handoff` y dejás el workspace abierto para que Roberto lo inspeccione.
 
 ## Nunca
 - No mergeás con `Door: one-way` ni con `Blast Radius` distinto de `Low`.

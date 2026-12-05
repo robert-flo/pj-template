@@ -68,7 +68,7 @@ El workflow del hijo (`plantillas/hijo/pj-template.yml`) corre el sync en línea
 
 ## Trío en herdr (`pj-trio`)
 
-Cada meta-repo hijo tiene `.trio/` (con `.gitkeep` y `README.md`) para los handoffs del trío, que se commitean. Se lanza con `pj-trio <proyecto> <ticket> --repo <miembro> [--kind <agy|cursor>]` (por defecto `agy`; `--kind cursor` para el orquestador en Cursor CLI, [ADR 0025](adr/0025-despacho-cursor-trio-efimero-herdr.md)), que viene del paquete `ravn-trio` de `[omarchy-personal]` (`/usr/bin/pj-trio`).
+Cada meta-repo hijo tiene `.trio/` (con `.gitkeep` y `README.md`) para los handoffs del trío. Cada clave se versiona con `pj-trio publish-handoff` (rama `trio/<clave>`, PR squash a la default; no commit+push directo a la default — [ravn-trio#108](https://github.com/robert-flo/ravn-trio/issues/108)); `pj-trio close` reintenta el publish si quedó dirty. Se lanza con `pj-trio <proyecto> <ticket> --repo <miembro> [--kind <agy|cursor>]` (por defecto `agy`; `--kind cursor` para el orquestador en Cursor CLI, [ADR 0025](adr/0025-despacho-cursor-trio-efimero-herdr.md)), que viene del paquete `ravn-trio` de `[omarchy-personal]` (`/usr/bin/pj-trio`).
 
 Comandos diarios de flota (disponibles en el `Makefile` de cada Home Repo vía `make help`):
 - `make fleet` (`pj-trio fleet .`): estado real de cada trío (`vivo`, `sin-cuota`, `colgado`, `muerto`, `terminado`) cruzando `herdr`, `git` y `gh` (`ARGS="--activos --json --no-gh"`).
