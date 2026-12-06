@@ -130,8 +130,8 @@ YML
   # Makefile del hijo: pj-trio configurable con PJ_TRIO ?= pj-trio, sin binario fijo ni rutas de máquina (#256).
   mk="$T/plantillas/hijo/Makefile"
   if grep -qx 'PJ_TRIO ?= pj-trio' "$mk" && ! grep -qE '^[[:space:]]+@pj-trio\b' "$mk" && ! grep -q '/z-home-repos' "$mk" \
-    && [ "$(grep -cE '^[[:space:]]+@\$\(PJ_TRIO\) (fleet|resume|watch) \. \$\(ARGS\)$' "$mk")" -eq 3 ]; then
-    ok "plantillas/hijo/Makefile: PJ_TRIO ?= pj-trio y @\$(PJ_TRIO) en fleet, resume y watch"
+    && [ "$(grep -cE '^[[:space:]]+@\$\(PJ_TRIO\) (fleet|resume|watch|publish-handoff) \. \$\(ARGS\)$' "$mk")" -eq 4 ]; then
+    ok "plantillas/hijo/Makefile: PJ_TRIO ?= pj-trio y @\$(PJ_TRIO) en fleet, resume, watch y publish-handoff"
   else mal "plantillas/hijo/Makefile: falta PJ_TRIO ?= pj-trio, queda @pj-trio fijo o una ruta de máquina"; fi
   if grep -qx -- '-include local.mk' "$mk" && grep -q 'make sync nunca lo pisa' "$mk"; then
     ok "plantillas/hijo/Makefile: -include local.mk (propio del hijo, sync no lo pisa)"

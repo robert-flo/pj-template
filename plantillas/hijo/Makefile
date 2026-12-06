@@ -4,9 +4,9 @@
 # Para actualizar antes de abrir un agente: make listo a-pm  /  make listo c-pm (o ac-pm / cc-pm)
 # Argumentos extra: make a-pm ARGS="--print hola"  /  make c-pm ARGS="…"
 .DEFAULT_GOAL := help
-# Binario de pj-trio para fleet/resume/watch; cambialo sin editar este archivo: make fleet PJ_TRIO=<ruta>
+# Binario de pj-trio para fleet/resume/watch/publish-handoff; cambialo sin editar este archivo: make fleet PJ_TRIO=<ruta>
 PJ_TRIO ?= pj-trio
-.PHONY: help a-pm a-wk a-rv a-os ac-pm c-pm c-wk c-rv c-os cc-pm listo onboard sync check clean fleet resume watch
+.PHONY: help a-pm a-wk a-rv a-os ac-pm c-pm c-wk c-rv c-os cc-pm listo onboard sync check clean fleet resume watch publish-handoff
 
 help:
 	@awk 'BEGIN {FS = ":.*## "; first=ARGV[1]} \
@@ -62,6 +62,8 @@ resume: ## Releva agente caído/sin cuota (ARGS="<clave> --kind cursor")
 	@$(PJ_TRIO) resume . $(ARGS)
 watch: ## Observa .trio y alerta con notify-send (ARGS="--loop --ticket …")
 	@$(PJ_TRIO) watch . $(ARGS)
+publish-handoff: ## Publica .trio/<clave> vía PR (ARGS="<ticket> [--dry-run]")
+	@$(PJ_TRIO) publish-handoff . $(ARGS)
 
 # local.mk son los targets propios del repo. No forma parte del molde, así que
 # make sync nunca lo pisa; se commitea en el hijo.
