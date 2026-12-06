@@ -59,7 +59,7 @@ echo "traído por el pull" >> "$tmp/otro/README.md" && git -C "$tmp/otro" add -A
 
 corre(){ : > "$log"; PATH="$1:$base" bash -c "${*:2}" </dev/null >"$tmp/out" 2>&1; }
 
-# 0) make / make help: 5 secciones, 18 targets operativos, descripciones autocontenidas y sin targets viejos.
+# 0) make / make help: 5 secciones, 19 targets operativos, descripciones autocontenidas y sin targets viejos.
 ayuda_def="$(PATH="$tmp/bin:$base" make)"
 ayuda="$(PATH="$tmp/bin:$base" make help)"
 [ "$ayuda_def" = "$ayuda" ] && ok "make (default) == make help" || { mal "make != make help"; diff -u <(echo "$ayuda_def") <(echo "$ayuda") || true; }
@@ -76,7 +76,7 @@ esperados = [
     "c-pm", "c-wk", "c-rv", "c-os",
     "ac-pm", "cc-pm",
     "listo", "onboard", "sync", "check", "clean",
-    "fleet", "resume", "watch",
+    "fleet", "resume", "watch", "publish-handoff",
 ]
 encontrados = re.findall(r'^\s+([a-z0-9-]+)\s+\S', txt, re.M)
 if encontrados != esperados:
@@ -85,7 +85,7 @@ if encontrados != esperados:
 if "Igual" in txt or "igual" in txt:
     print("FALLA make help: descripción con referencia cruzada ('Igual')")
     sys.exit(1)
-print("ok   make help: 5 secciones, 18 targets y descripciones autocontenidas")
+print("ok   make help: 5 secciones, 19 targets y descripciones autocontenidas")
 PY
 # local.mk: targets propios salen en make help (grupo Locales) y se pueden correr.
 # No se commitea: es una prueba sobre un archivo temporal.
@@ -119,12 +119,12 @@ for viejo in pm os cursor-pm cursor-wk cursor-rv cursor-os; do
     ok "make -n $viejo eliminado"
   fi
 done
-# Flota: fleet/resume/watch corren $(PJ_TRIO) (default pj-trio) y se puede cambiar por entorno o por argumento (#256).
+# Flota: fleet/resume/watch/publish-handoff corren $(PJ_TRIO) (default pj-trio) y se puede cambiar por entorno o por argumento (#256).
 mkdir -p "$tmp/bin-trio"
 printf '#!/usr/bin/env bash\necho "stub $*" >> "$PRUEBA_LOG"\n' > "$tmp/pj-trio-stub"
 printf '#!/usr/bin/env bash\necho "pj-trio-path $*" >> "$PRUEBA_LOG"\n' > "$tmp/bin-trio/pj-trio"
 chmod +x "$tmp/pj-trio-stub" "$tmp/bin-trio/pj-trio"
-for t in fleet resume watch; do
+for t in fleet resume watch publish-handoff; do
   PATH="$tmp/bin:$base" make -n "$t" | grep -qxE "pj-trio $t \. ?" \
     && ok "make -n $t → pj-trio $t . (default)" || { mal "make -n $t sin PJ_TRIO"; PATH="$tmp/bin:$base" make -n "$t"; }
   corre "$tmp/bin-trio" make "$t" ARGS=--x && [ "$(cat "$log")" = "pj-trio-path $t . --x" ] \
