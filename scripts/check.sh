@@ -45,7 +45,10 @@ if grep -rnE '\{\{|\}\}' --include='*.md' --include='*.mdc' .agents/agents .curs
 # extras: archivos a mano propios del hijo (proyecto.yml), que el check conserva y no revisa.
 # Pueden ser literales o globs (*, ?, [..]); extras.py los expande contra git ls-files.
 extras_raw="$("$PY" -c 'import sys,yaml;[print(x) for x in (yaml.safe_load(open("proyecto.yml")) or {}).get("extras") or []]' 2>/dev/null || true)"
-if ! extras="$("$PY" "$T/scripts/extras.py" proyecto.yml)"; then mal "extras: patrón inválido (ver arriba)"; extras=""; fi
+zonas=""
+if extras="$("$PY" "$T/scripts/extras.py" proyecto.yml)"; then
+  zonas="$("$PY" "$T/scripts/extras.py" proyecto.yml --con-zonas 2>/dev/null || true)"
+else mal "extras: patrón inválido (ver arriba)"; extras=""; fi
 excl=(); while IFS= read -r x; do [ -n "$x" ] && excl+=(":!$x"); done <<< "$extras"
 # Las líneas de extras: en proyecto.yml nombran esos archivos y tampoco cuentan.
 sin_extras(){ local l v x; while IFS= read -r l; do
@@ -62,6 +65,7 @@ if [ "$DEP" = 1 ]; then
   # El hijo versiona solo sus archivos a mano (más .trio/, los handoffs de pj-trio y local.mk); todo lo demás viene de pj-template.
   permitidos=$'.github/workflows/pj-template.yml\n.gitignore\nAGENTS.md\nMakefile\nREADME.md\nlocal.mk\nonboarding.yml\npj\nproyecto.yml'
   [ -n "$extras" ] && permitidos+=$'\n'"$extras"
+  [ -n "$zonas" ] && permitidos+=$'\n'"$zonas"
   for x in $extras; do git ls-files --error-unmatch "$x" >/dev/null 2>&1 || mal "extras: $x no está versionado"; done
   extra="$({ git ls-files | grep -v '^\.trio/' || true; } | LC_ALL=C sort | LC_ALL=C comm -23 - <(echo "$permitidos" | LC_ALL=C sort))"
   [ -z "$extra" ] && ok "el hijo versiona solo $(git ls-files | wc -l) archivos a mano" || mal "archivos versionados que deberían venir de pj-template: $(echo $extra)"

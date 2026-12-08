@@ -3,6 +3,7 @@
 
 Un extra es un archivo literal o un patrón glob (``*``, ``?``, ``[..]``) estilo
 fnmatch: ``*`` también cruza ``/``, así que ``docs/*`` cubre todo docs/.
+Con ``--con-zonas`` suma además las ZONAS_HIJO, que son match-opcionales.
 Imprime un archivo por línea, sin repetir, o sale con 1 explicando el problema.
 """
 import fnmatch
@@ -23,9 +24,21 @@ RESERVADOS = {
     "proyecto.yml",
 }
 
+# Zonas propias de todo hijo: se aceptan sin declararlas en extras:.
+# Con --con-zonas son match-opcionales (una zona vacía no es error) y nunca
+# incluyen un archivo RESERVADO.
+ZONAS_HIJO = (
+    "CLAUDE.md",
+    "*.code-workspace",
+    "docs/*",
+    "issues/*",
+    "research/*",
+)
+
 
 def main():
     ruta = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "proyecto.yml")
+    con_zonas = "--con-zonas" in sys.argv[2:]
     doc = yaml.safe_load(ruta.read_text()) or {}
     raw = doc.get("extras") or []
     tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
@@ -51,6 +64,14 @@ def main():
             if f not in vistos:
                 vistos.add(f)
                 salida.append(f)
+    if con_zonas:
+        for pat in ZONAS_HIJO:
+            for f in sorted(tracked):
+                if f in RESERVADOS or f in vistos:
+                    continue
+                if fnmatch.fnmatchcase(f, pat):
+                    vistos.add(f)
+                    salida.append(f)
     print("\n".join(salida))
 
 
