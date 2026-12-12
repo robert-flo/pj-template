@@ -198,6 +198,10 @@ if handoff_dir.exists():
         t2 = f.read_text()
         if not t2.startswith("{{CARRIL}}"):
             err.append(f".agents/reglas/handoff/{nombre}: no empieza con la primera línea {{CARRIL}}")
+        # #174: la primera línea lleva también el rol: {{CARRIL}} — Prompt para <ROL>.
+        primera = t2.splitlines()[0] if t2.splitlines() else ""
+        if not re.match(r"^\{\{CARRIL\}\} — Prompt para (WK|OS|RV|FIX)\b", primera):
+            err.append(f".agents/reglas/handoff/{nombre}: la primera línea no lleva el rol «{{{{CARRIL}}}} — Prompt para <ROL>»")
         for frag in ("Veredicto: ", "PR: <link>", "RESULTADO", "HALLAZGOS", "Hallazgo: ", "Pendiente: ",
                      "Propuesta: ", "25asab015@ujmd.edu.sv", "sin firma ni pie de agente",
                      "https://raw.githubusercontent.com/robert-flo/assets/main") + frags:

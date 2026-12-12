@@ -1,4 +1,4 @@
-{{CARRIL}}   <!-- primera línea, fija por toda la vida del carril: «Carril A - <nombre corto> (#N)» -->
+{{CARRIL}} — Prompt para WK   <!-- primera línea: el carril, fijo por toda la vida del carril: «Carril A - <nombre corto> (#N)», y el rol al que va este prompt -->
 
 Importante: sin firma ni pie de agente o plataforma en commits, PRs ni comentarios. Nada de `agente: … · plataforma: …`, ni `Co-authored-by`, ni «Made with Cursor». Escribí como una persona.
 
