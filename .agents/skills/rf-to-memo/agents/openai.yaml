@@ -1,0 +1,5 @@
+interface:
+  display_name: "RF to Memo"
+  short_description: "Cerrar la sesión con su entrada de bitácora en haku"
+policy:
+  allow_implicit_invocation: false
