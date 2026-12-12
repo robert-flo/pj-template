@@ -238,6 +238,30 @@ for e in err: print("FALLA", e)
 print("ok   OS quirúrgico: skills mínimas, sin code-review/tdd/subagentes en su flujo; WK y RV conservan su revisión" if not err else "")
 sys.exit(1 if err else 0)
 PY
+# Etiquetas de triage al cerrar un issue (pj-template#176): el workflow existe, su lista cuadra
+# con schema/etiquetas.tsv (todas menos spec y wontfix) y viaja a los hijos por template-paths.txt.
+"$PY" - "$T" <<'PY' || fallas=$((fallas+1))
+import pathlib, re, sys
+T = pathlib.Path(sys.argv[1])
+err = []
+triage = {l.split("\t")[0] for l in (T / "schema/etiquetas.tsv").read_text().splitlines() if l.strip() and not l.startswith("#")} - {"spec", "wontfix"}
+wf = T / ".github/workflows/limpiar-etiquetas.yml"
+if not wf.exists():
+    err.append("falta .github/workflows/limpiar-etiquetas.yml (limpia triage al cerrar un issue)")
+else:
+    m = re.search(r"for l in ([a-z-]+(?: [a-z-]+)*); do", wf.read_text())
+    if not m:
+        err.append("limpiar-etiquetas.yml: no se encuentra la lista de etiquetas (for l in ...; do)")
+    else:
+        lista = set(m.group(1).split())
+        if lista != triage:
+            err.append(f"limpiar-etiquetas.yml: su lista {sorted(lista)} no cuadra con el triage de schema/etiquetas.tsv {sorted(triage)}")
+if ".github/workflows/limpiar-etiquetas.yml" not in (T / "template-paths.txt").read_text():
+    err.append("template-paths.txt: falta .github/workflows/limpiar-etiquetas.yml (los hijos no lo recibirian)")
+for e in err: print("FALLA", e)
+print("ok   limpiar-etiquetas: workflow presente, lista de triage cuadra con schema/etiquetas.tsv y viaja a los hijos" if not err else "")
+sys.exit(1 if err else 0)
+PY
 "$PY" "$T/scripts/humo.py" || fallas=$((fallas+1))
 for f in "$T"/scripts/*.sh "$T"/clone-repos.sh "$T"/plantillas/hijo/pj; do bash -n "$f" || mal "sintaxis $f"; done; ok "sintaxis bash"
 "$PY" -c 'import yaml,glob,os;[yaml.safe_load(open(f)) for f in glob.glob(".github/workflows/*.yml")+["family.yml","proyecto.yml"] if os.path.exists(f)]' && ok "YAML válido" || mal "YAML inválido"
