@@ -6,14 +6,14 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/ask-matt/SKILL.md",
-      "computedHash": "56ba807e463175975db7e269f3ffbc92b8c121886cfcf02de41495bb956d4c9a"
+      "computedHash": "c01fddae285d0ab4965786a25520ff6a4af33846e8c19cd8f67be909a8fb27e9"
     },
     "chief-of-staff": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "computedHash": "5967bbce30f8285a5d3ca050e699d51cb12d64eeeefb8cac34a9fd468b6be1c8"
+      "computedHash": "463fc3ea03372b17459f967417cd7aaa5426d311d8bac4a5cf57dd20e86975b3"
     },
     "claude-handoff": {
       "source": "robert-flo/skills",
@@ -27,7 +27,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "c5d1a9afb7af81ad0f74d82389659755bd0da0c986d661e1abade7271dd15e1c"
+      "computedHash": "1a821a2c31c2fce47aa59f1a13485648425605f8fb9e1b98b8d5dd8e1e7d30da"
     },
     "codebase-design": {
       "source": "robert-flo/skills",
@@ -48,7 +48,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "9ead6a6c1916d48f88f4f1f1ba19e323ae8037e8b70998d9fa01229f5fb84212"
+      "computedHash": "5c1c73989cdec67f3ed1f42360b98dddef80f7c57049bc39d1d55dda3d8b33d7"
     },
     "grill-me": {
       "source": "robert-flo/skills",
@@ -69,35 +69,35 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "8fa6d93e271c79e99eed13ee79b37623533e6b9716565f9cfb33c587149e96a5"
+      "computedHash": "1032cfeda92d0dc9ae0ce0b044153ae7055bbac8dc3759426d5ce2a5152de745"
     },
     "handoff": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": "5e797e1bd28229f79b95ad71c6180ee62e371b73e64c19f22bdd81958fb91df2"
+      "computedHash": "348243ae9ee2fe967889f44bcd2e9fd6cc01b08df0853dc46592c427dfb24514"
     },
     "implement": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "abe3eae840521c5463578da26f908bd2f1e97d30f752e3e8de5d79fc54dc71b9"
+      "computedHash": "af6263bb9d03347c6f5171033ef1a2032229205ad98388f263ae65f0dbb6ccfc"
     },
     "implement-spec": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
-      "computedHash": "3152528f940e8db1d7884d1f34f7561193e4437abf1e261a0d9fdaac8599e289"
+      "computedHash": "4922b80d8c141b4d70ec43b1727eb5cf6c19b05571209a686729411cac9b8d73"
     },
     "improve-codebase-architecture": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "f5755d896f504d5ca3db85d25b4d65192814c3aca74d19f2d0ecc5b3a2d53e80"
+      "computedHash": "c28a66dea64ce366e22605356aada20bbdd72b4bc1d2430e168ff68c512f6c41"
     },
     "loop-me": {
       "source": "robert-flo/skills",
@@ -105,6 +105,13 @@
       "ref": "personal",
       "skillPath": "skills/in-progress/loop-me/SKILL.md",
       "computedHash": "c48ebccc9a85c331c19d19387ae2d3e1abad82fd5f67d42103ffdc313e7325bb"
+    },
+    "perfect-docs": {
+      "source": "robert-flo/skills",
+      "sourceType": "github",
+      "ref": "personal",
+      "skillPath": "skills/in-progress/perfect-docs/SKILL.md",
+      "computedHash": "98bf6fa5c29b015c2d63d6afc23ca8deeab2894dd8962775799d743c47228709"
     },
     "pr": {
       "source": "robert-flo/skills",
@@ -118,7 +125,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/prototype/SKILL.md",
-      "computedHash": "9f653c42e0103b5e0181bceafbe7c6170b75d6229ddd7b9ebc2e19534ffd0c76"
+      "computedHash": "03de4f4dbba2f6e028e8fc2dec6ace56a8fdf461e80072858b5dd5070c3f4819"
     },
     "research": {
       "source": "robert-flo/skills",
@@ -132,7 +139,21 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/retro/SKILL.md",
-      "computedHash": "b3ae0c27d7b59be306afd32364b1dab4c5fcf47ef8b4fae6a53a933d7fb8e09a"
+      "computedHash": "191088b523f78a14d1f8e3ced92b619dda6bbc0953e32eec01e1f710875e05c6"
+    },
+    "rf-to-memo": {
+      "source": "robert-flo/skills",
+      "sourceType": "github",
+      "ref": "personal",
+      "skillPath": "skills/productivity/rf-to-memo/SKILL.md",
+      "computedHash": "ad4b3c8e3b11247751aff3e8969e0cbb78bc65e916f593a6267f428f88b9423d"
+    },
+    "rf-to-note": {
+      "source": "robert-flo/skills",
+      "sourceType": "github",
+      "ref": "personal",
+      "skillPath": "skills/productivity/rf-to-note/SKILL.md",
+      "computedHash": "5dda6f35f86d9251d8db6ca327ba89cc854ab14c9ba2df494b8c86c1ce52397c"
     },
     "ro-lanzar-trio": {
       "source": "robert-flo/skills",
@@ -167,14 +188,14 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "computedHash": "1ed783f5cc51cc01439999ceeba712709ab2d023c8c5e6b8ad906e4a631b8217"
+      "computedHash": "5ff900e6d4daa5836e39a9aa5ac533b8ecc1c4724f3fb50c40c1e91b385db438"
     },
     "setup-ts-deep-modules": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
-      "computedHash": "f626ef526a8dae56a312fc59e275d0e09d65f0d62b25b189b4d45190eeab891d"
+      "computedHash": "6b71fe755958f097d95078649147f72d7bf87663863170e4e46cc010ac44c3bd"
     },
     "software-factory": {
       "source": "robert-flo/skills",
@@ -188,14 +209,14 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "d321ecf64234188213d110bcf98daaabf2c2b6fb92e321af94fcf0b0df7d4f78"
+      "computedHash": "8ddaaa59a444c94833ef03ee99f7bcedd70f6cfd06b33c31ac112d10b7bda4b5"
     },
     "teach": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/productivity/teach/SKILL.md",
-      "computedHash": "2e946d5d453d22c59c629e81b840f41b8f9f773e6c914916276ca995434ea176"
+      "computedHash": "c6c09994a67b6cc5c6ca01c08c2b3abe321112641724c9148b4d557028a13fa6"
     },
     "to-questionnaire": {
       "source": "robert-flo/skills",
@@ -216,7 +237,7 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "eaf6dfd5152a879c8a9cc799cf61079e5c8efe2ad3cc3517d3e9fae872b88fdb"
+      "computedHash": "0d0963c40791454d395afe7029e8a237f948ebd9cb3a18c95515aa650ef6bfac"
     },
     "triage": {
       "source": "robert-flo/skills",
@@ -237,14 +258,14 @@
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": "c2acb15be764f044d82d6b507e392cb02600f7ee5d2722db5bcff0db9bad50bc"
+      "computedHash": "d8d319af3c3f16817da31dc9ca78ae2084975b7e90d8f309acfbf4c37ffae9c3"
     },
     "wizard": {
       "source": "robert-flo/skills",
       "sourceType": "github",
       "ref": "personal",
       "skillPath": "skills/engineering/wizard/SKILL.md",
-      "computedHash": "cb90c7ffa35885f7550cfc4d45d8226b13ca6afd98a38d0a18cd478d2f986ca2"
+      "computedHash": "44deadcf37029c62ba67562aad097aaf47ef8828c9cc96acc464055cb772121d"
     },
     "writing-beats": {
       "source": "robert-flo/skills",

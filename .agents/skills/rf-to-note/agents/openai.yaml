@@ -1,0 +1,5 @@
+interface:
+  display_name: "RF to Note"
+  short_description: "Aterrizar una sesión en una nota customer-facing en kaku o haku"
+policy:
+  allow_implicit_invocation: false
