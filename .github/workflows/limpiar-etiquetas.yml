@@ -1,0 +1,20 @@
+name: limpiar-etiquetas
+# Al cerrarse un issue le quita las etiquetas de triage (schema/etiquetas.tsv de pj-template).
+# Deja `spec` y `wontfix`, que son tipo o motivo, no triage.
+on:
+  issues:
+    types: [closed]
+permissions:
+  issues: write
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          for l in needs-triage needs-info ready-for-agent ready-to-merge; do
+            gh issue edit "$N" -R "$REPO" --remove-label "$l" 2>/dev/null || true
+          done

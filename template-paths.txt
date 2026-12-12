@@ -14,6 +14,7 @@ template-paths.txt
 .cursor/rules/no-cursor-coauthor.mdc
 .github/workflows/pj-sync.yml
 .github/workflows/check.yml
+.github/workflows/limpiar-etiquetas.yml
 docs/pj-template.md
 .github/workflows/pj-template.yml
 requirements.txt
